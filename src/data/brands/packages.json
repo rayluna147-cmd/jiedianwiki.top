@@ -1,0 +1,74 @@
+[
+  {
+    "package_id": "pkg-slot-01-a",
+    "brand_id": "brand-slot-01",
+    "name": "待导入套餐（槽位 01）",
+    "billing_cycle": "pending",
+    "price_cny": null,
+    "traffic_gb": null,
+    "multiplier_note": "待核实官方倍率",
+    "device_limit": "待核实",
+    "speed_limit": "待核实",
+    "last_verified": null
+  },
+  {
+    "package_id": "pkg-slot-02-a",
+    "brand_id": "brand-slot-02",
+    "name": "待导入套餐（槽位 02）",
+    "billing_cycle": "pending",
+    "price_cny": null,
+    "traffic_gb": null,
+    "multiplier_note": "待核实官方倍率",
+    "device_limit": "待核实",
+    "speed_limit": "待核实",
+    "last_verified": null
+  },
+  {
+    "package_id": "pkg-slot-03-a",
+    "brand_id": "brand-slot-03",
+    "name": "待导入套餐（槽位 03）",
+    "billing_cycle": "pending",
+    "price_cny": null,
+    "traffic_gb": null,
+    "multiplier_note": "待核实官方倍率",
+    "device_limit": "待核实",
+    "speed_limit": "待核实",
+    "last_verified": null
+  },
+  {
+    "package_id": "pkg-slot-04-a",
+    "brand_id": "brand-slot-04",
+    "name": "待导入套餐（槽位 04）",
+    "billing_cycle": "pending",
+    "price_cny": null,
+    "traffic_gb": null,
+    "multiplier_note": "待核实官方倍率",
+    "device_limit": "待核实",
+    "speed_limit": "待核实",
+    "last_verified": null
+  },
+  {
+    "package_id": "pkg-slot-05-a",
+    "brand_id": "brand-slot-05",
+    "name": "待导入套餐（槽位 05）",
+    "billing_cycle": "pending",
+    "price_cny": null,
+    "traffic_gb": null,
+    "multiplier_note": "待核实官方倍率",
+    "device_limit": "待核实",
+    "speed_limit": "待核实",
+    "last_verified": null
+  },
+  {
+    "package_id": "pkg-slot-06-a",
+    "brand_id": "brand-slot-06",
+    "name": "待导入套餐（槽位 06）",
+    "billing_cycle": "pending",
+    "price_cny": null,
+    "traffic_gb": null,
+    "multiplier_note": "待核实官方倍率",
+    "device_limit": "待核实",
+    "speed_limit": "待核实",
+    "last_verified": null
+  }
+]

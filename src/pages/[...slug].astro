@@ -1,0 +1,101 @@
+---
+import { getCollection, render } from 'astro:content';
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { SITE } from '../data/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('wiki');
+  return entries.map((entry) => ({
+    params: { slug: entry.id.replace(/\.md$/, '') },
+    props: { entry, allEntries: entries },
+  }));
+}
+
+const { entry, allEntries } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const categoryLabels: Record<string, { label: string; href: string }> = {
+  recommend: { label: '机场推荐与指南', href: '/recommend/' },
+  basics: { label: '机场百科', href: '/airport-basics/' },
+  routes: { label: '线路百科', href: '/routes/' },
+  ip: { label: 'IP 类型百科', href: '/routes/' },
+  clients: { label: '客户端百科', href: '/clients/' },
+  protocols: { label: '代理协议百科', href: '/protocols/' },
+  guides: { label: '系统教程', href: '/airport-guide/' },
+  troubleshooting: { label: '故障排查', href: '/troubleshooting/' },
+  research: { label: '研究与评测', href: '/research/' },
+};
+
+const catMeta = categoryLabels[entry.data.category] || { label: '百科条目', href: '/' };
+const currentHref = `/${entry.id.replace(/\.md$/, '')}/`;
+
+const breadcrumbs = [
+  { name: SITE.nameZh, href: '/' },
+  ...(catMeta.href !== currentHref ? [{ name: catMeta.label, href: catMeta.href }] : []),
+  { name: entry.data.shortTitle || entry.data.title, href: currentHref },
+];
+
+// Build related links from relatedPaths or same-category siblings
+const entryByHref = new Map(
+  allEntries.map((e) => [`/${e.id.replace(/\.md$/, '')}/`, e])
+);
+
+const relatedLinks: { title: string; href: string; code: string }[] = [];
+for (const rp of entry.data.relatedPaths || []) {
+  const norm = rp.endsWith('/') ? rp : `${rp}/`;
+  const target = entryByHref.get(norm);
+  if (target && norm !== currentHref) {
+    relatedLinks.push({
+      title: target.data.shortTitle || target.data.title,
+      href: norm,
+      code: target.data.entryCode,
+    });
+  }
+}
+
+if (relatedLinks.length < 4) {
+  for (const sibling of allEntries) {
+    const sHref = `/${sibling.id.replace(/\.md$/, '')}/`;
+    if (
+      sHref !== currentHref &&
+      sibling.data.category === entry.data.category &&
+      !relatedLinks.some((r) => r.href === sHref)
+    ) {
+      relatedLinks.push({
+        title: sibling.data.shortTitle || sibling.data.title,
+        href: sHref,
+        code: sibling.data.entryCode,
+      });
+    }
+    if (relatedLinks.length >= 4) break;
+  }
+}
+
+// Compute actual Chinese + alphanumeric character count
+const rawBody = entry.body || '';
+const charCount = rawBody.replace(/\s+/g, '').length;
+---
+
+<WikiLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  entryCode={entry.data.entryCode}
+  sectionCode={entry.data.sectionCode}
+  primaryKeyword={entry.data.primaryKeyword}
+  secondaryKeywords={entry.data.secondaryKeywords}
+  answerFirst={entry.data.answerFirst}
+  publishedAt={entry.data.publishedAt}
+  updatedAt={entry.data.updatedAt}
+  author={entry.data.author}
+  status={entry.data.status}
+  maintenanceNote={entry.data.maintenanceNote}
+  evidenceLevel={entry.data.evidenceLevel}
+  sources={entry.data.sources}
+  faqs={entry.data.faqs}
+  relatedLinks={relatedLinks}
+  breadcrumbs={breadcrumbs}
+  headings={headings}
+  charCount={charCount}
+>
+  <Content />
+</WikiLayout>

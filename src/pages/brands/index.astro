@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiSidebar from '../../components/WikiSidebar.astro';
+import { ALL_BRANDS, ALL_PACKAGES, computeCostPerGb, getPackagesByBrandId } from '../../data/brands';
+import { buildBreadcrumbLd, buildItemListLd } from '../../utils/seo';
+
+const breadcrumbs = [
+  { name: '节点志', href: '/' },
+  { name: '机场品牌档案库', href: '/brands/' },
+];
+
+const jsonLd = [
+  buildBreadcrumbLd(breadcrumbs),
+  buildItemListLd(
+    '节点志机场品牌档案库',
+    ALL_BRANDS.map((b) => ({ name: b.brand_name, href: `/brands/${b.brand_slug}/` }))
+  ),
+];
+---
+
+<BaseLayout
+  title="机场品牌档案库：无限扩展数据驱动架构"
+  description="节点志机场品牌档案库：记录经核实的机场品牌资料、套餐与历史价格变化、支持协议与独立实测记录。当前预置 6 个待导入品牌槽位，支持无限扩展。"
+  jsonLd={jsonLd}
+>
+  <div class="wiki-shell" style="grid-template-columns:272px minmax(0,1fr);" data-pagefind-body>
+    <WikiSidebar currentPath="/brands/" />
+
+    <main class="wiki-main">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">节点志</a>
+        <span>/</span>
+        <span>06 机场品牌档案库</span>
+      </nav>
+
+      <header style="border-bottom:4px solid #17191F;padding-bottom:24px;margin-bottom:28px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <span class="index-badge index-badge--signal">SEC 06 · BRAND ARCHIVE</span>
+          <span class="index-badge">当前条目：{ALL_BRANDS.length} 家（支持无限扩展）</span>
+          <span class="index-badge index-badge--mist">套餐记录：{ALL_PACKAGES.length} 条</span>
+        </div>
+        <h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;margin:0 0 12px;line-height:1.15;">
+          机场品牌档案库
+        </h1>
+        <p style="font-size:1.02rem;color:#4A5162;margin:0;max-width:74ch;">
+          本档案库采用完全数据驱动的静态生成架构（<code>src/data/brands/</code>），包含独立的品牌主表、套餐数据库与历史价格数据库。增加第 7 家、第 20 家或更多品牌时，仅需追加 JSON 数据即可自动生成独立品牌页与对比条目，无需修改任何页面组件。
+        </p>
+      </header>
+
+      <div class="evidence-box" style="margin-top:0;margin-bottom:28px;">
+        <div class="mono" style="font-size:0.76rem;font-weight:800;color:#FF5948;margin-bottom:6px;">
+          EDITORIAL INTEGRITY · 资料核验与商业隔离声明
+        </div>
+        <p style="margin:0;line-height:1.7;">
+          由于当前项目初始化阶段工作区未包含六个初始品牌的原始官方资料，依据《节点志内容证据规范》，我们严格建立 <strong>6 个待导入品牌槽位</strong>，绝不编造虚假品牌名称、价格、套餐或“亲测”速度。任何商业推广合作都将通过 <code>is_sponsored</code> 字段独立标注，绝不伪装为客观排行。
+        </p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="tech-table">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>品牌名称</th>
+              <th>定位方向</th>
+              <th>参考价格</th>
+              <th>流量 / 倍率</th>
+              <th>每 GB 成本</th>
+              <th>核验状态</th>
+              <th>档案页</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ALL_BRANDS.map((brand, idx) => {
+              const pkgs = getPackagesByBrandId(brand.brand_id);
+              const firstPkg = pkgs[0];
+              return (
+                <tr>
+                  <td class="mono" style="font-weight:800;">{String(idx + 1).padStart(2, '0')}</td>
+                  <td>
+                    <strong>{brand.brand_name}</strong>
+                    <div class="mono" style="font-size:0.72rem;color:#4A5162;">slug: {brand.brand_slug}</div>
+                  </td>
+                  <td style="font-size:0.86rem;">{brand.positioning}</td>
+                  <td class="mono" style="font-size:0.82rem;">{brand.prices}</td>
+                  <td style="font-size:0.82rem;">{brand.traffic} / {brand.multiplier}</td>
+                  <td class="mono" style="font-size:0.82rem;">
+                    {firstPkg ? computeCostPerGb(firstPkg.price_cny, firstPkg.traffic_gb) : '待导入'}
+                  </td>
+                  <td>
+                    <span
+                      class="index-badge"
+                      style={
+                        brand.slot_status === 'verified'
+                          ? 'background:#D8F36A;color:#17191F;'
+                          : 'background:#E9EDF4;color:#17191F;'
+                      }
+                    >
+                      {brand.slot_status === 'verified' ? '已核验' : '待导入真实资料'}
+                    </span>
+                  </td>
+                  <td>
+                    <a href={`/brands/${brand.brand_slug}/`} class="btn-brutal" style="padding:5px 10px;font-size:0.76rem;">
+                      查看档案 →
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <section style="margin-top:36px;padding:24px;border:2px solid #17191F;background:#F8FAFC;">
+        <div class="mono" style="font-size:0.76rem;font-weight:800;color:#2449E8;margin-bottom:8px;">
+          INFINITE EXTENSIBILITY · 如何导入或扩展更多品牌
+        </div>
+        <ol style="margin:0;padding-left:1.3rem;line-height:1.8;font-size:0.94rem;">
+          <li>编辑 <code>src/data/brands/brands.json</code>，替换现有 6 个槽位或直接追加新品牌对象（数量无上限）。</li>
+          <li>在 <code>src/data/brands/packages.json</code> 中登记对应套餐价格、流量配额、倍率与设备限制。</li>
+          <li>在 <code>src/data/brands/price-history.json</code> 中追加时间序列价格快照，追踪涨价与扩容历史。</li>
+          <li>运行 <code>npm run audit:data && npm run build</code>，Zod Schema 将自动校验所有字段并生成静态详情页与搜索索引。</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+</BaseLayout>

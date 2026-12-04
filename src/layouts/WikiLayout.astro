@@ -1,0 +1,233 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import WikiSidebar from '../components/WikiSidebar.astro';
+import ArticleToc, { type HeadingItem } from '../components/ArticleToc.astro';
+import { buildArticleLd, buildBreadcrumbLd, buildCanonical, buildFaqLd, type BreadcrumbItem } from '../utils/seo';
+
+interface SourceRef {
+  title: string;
+  url?: string;
+  type: 'official' | 'third_party' | 'independent' | 'user_feedback' | 'editorial';
+  note?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  entryCode: string;
+  sectionCode: string;
+  primaryKeyword: string;
+  secondaryKeywords?: string[];
+  answerFirst: string;
+  publishedAt: string;
+  updatedAt: string;
+  author: string;
+  status?: 'active' | 'deprecated' | 'historical' | 'draft';
+  maintenanceNote?: string;
+  evidenceLevel?: string[];
+  sources?: SourceRef[];
+  faqs?: { question: string; answer: string }[];
+  relatedLinks?: { title: string; href: string; code: string }[];
+  breadcrumbs: BreadcrumbItem[];
+  headings: HeadingItem[];
+  charCount?: number;
+}
+
+const {
+  title,
+  description,
+  entryCode,
+  sectionCode,
+  primaryKeyword,
+  secondaryKeywords = [],
+  answerFirst,
+  publishedAt,
+  updatedAt,
+  author,
+  status = 'active',
+  maintenanceNote,
+  evidenceLevel = ['official', 'editorial'],
+  sources = [],
+  faqs = [],
+  relatedLinks = [],
+  breadcrumbs,
+  headings,
+  charCount,
+} = Astro.props;
+
+const evidenceMap: Record<string, string> = {
+  official: 'A. 官方资料',
+  third_party: 'B. 第三方资料',
+  independent: 'C. 独立实测',
+  user_feedback: 'D. 用户反馈',
+  editorial: 'E. 编辑分析',
+};
+
+const canonicalUrl = buildCanonical(Astro.url.pathname);
+const jsonLd: Record<string, unknown>[] = [
+  buildBreadcrumbLd(breadcrumbs),
+  buildArticleLd({
+    title,
+    description,
+    url: canonicalUrl,
+    publishedAt,
+    updatedAt,
+    author,
+    keywords: [primaryKeyword, ...secondaryKeywords],
+  }),
+];
+
+const faqLd = buildFaqLd(faqs);
+if (faqLd) jsonLd.push(faqLd);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={Astro.url.pathname}
+  jsonLd={jsonLd}
+  ogType="article"
+  publishedAt={publishedAt}
+  updatedAt={updatedAt}
+>
+  <div class="wiki-shell" data-pagefind-body>
+    <WikiSidebar currentPath={Astro.url.pathname} />
+
+    <main class="wiki-main">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        {breadcrumbs.map((b, i) => (
+          <>
+            {i > 0 && <span>/</span>}
+            {i < breadcrumbs.length - 1 ? <a href={b.href}>{b.name}</a> : <span>{b.name}</span>}
+          </>
+        ))}
+      </nav>
+
+      <!-- Entry Header -->
+      <header style="border-bottom:4px solid #17191F;padding-bottom:24px;margin-bottom:28px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;">
+          <span class="index-badge index-badge--cobalt">SEC {sectionCode}</span>
+          <span class="index-badge">{entryCode}</span>
+          <span class="index-badge index-badge--mist">主词：{primaryKeyword}</span>
+          {status !== 'active' && (
+            <span class="index-badge index-badge--signal">
+              {status === 'historical' ? '历史归档' : status === 'deprecated' ? '已停止维护' : '草稿'}
+            </span>
+          )}
+        </div>
+
+        <h1 style="font-family:var(--font-display);font-size:clamp(1.75rem,3.2vw,2.55rem);font-weight:800;line-height:1.2;margin:0 0 16px;letter-spacing:-0.02em;">
+          {title}
+        </h1>
+
+        <p style="font-size:1.05rem;color:#4A5162;margin:0 0 18px;line-height:1.7;">
+          {description}
+        </p>
+
+        <div class="mono" style="display:flex;flex-wrap:wrap;gap:16px;font-size:0.78rem;color:#4A5162;padding-top:12px;border-top:1px solid #C8D0DF;">
+          <span>编纂：{author}</span>
+          <span>发布：{publishedAt}</span>
+          <span>修订：{updatedAt}</span>
+          {charCount && <span>篇幅：约 {charCount.toLocaleString()} 字</span>}
+          <span>证据分级：{evidenceLevel.map((e) => evidenceMap[e] || e).join(' · ')}</span>
+        </div>
+      </header>
+
+      <!-- Historical / Deprecated Warning -->
+      {status !== 'active' && maintenanceNote && (
+        <div style="background:#FFF1F0;border:2px solid #FF5948;border-left:8px solid #FF5948;padding:16px 20px;margin-bottom:24px;">
+          <div class="mono" style="font-size:0.76rem;font-weight:800;color:#FF5948;margin-bottom:4px;">
+            MAINTENANCE NOTICE · 历史状态提示
+          </div>
+          <p style="margin:0;font-size:0.94rem;font-weight:700;">{maintenanceNote}</p>
+        </div>
+      )}
+
+      <!-- Answer-First GEO/AEO Summary -->
+      <section class="answer-first" aria-label="核心结论">
+        <div class="answer-first__label">ANSWER FIRST · 核心结论</div>
+        <p style="margin:0;font-size:0.98rem;line-height:1.78;font-weight:600;">{answerFirst}</p>
+      </section>
+
+      <!-- Main Article Content -->
+      <article class="prose">
+        <slot />
+      </article>
+
+      <!-- FAQ Section -->
+      {faqs.length > 0 && (
+        <section style="margin-top:48px;padding-top:24px;border-top:4px solid #17191F;" aria-labelledby="faq-heading">
+          <div class="mono" style="font-size:0.76rem;font-weight:800;color:#2449E8;margin-bottom:6px;">
+            FREQUENTLY ASKED QUESTIONS
+          </div>
+          <h2 id="faq-heading" style="font-size:1.5rem;font-weight:800;margin:0 0 18px;">
+            常见问题与技术答疑
+          </h2>
+          {faqs.map((item, idx) => (
+            <details class="wiki-accordion" open={idx === 0}>
+              <summary>
+                <span>
+                  <span class="mono" style="color:#2449E8;margin-right:8px;">Q{String(idx + 1).padStart(2, '0')}</span>
+                  {item.question}
+                </span>
+                <span class="mono" style="font-size:0.85rem;">+</span>
+              </summary>
+              <div class="wiki-accordion__body">{item.answer}</div>
+            </details>
+          ))}
+        </section>
+      )}
+
+      <!-- Sources & Evidence Disclosure -->
+      {sources.length > 0 && (
+        <section class="evidence-box" style="margin-top:40px;" aria-labelledby="sources-heading">
+          <div class="mono" style="font-size:0.74rem;font-weight:800;color:#FF5948;margin-bottom:6px;">
+            SOURCES & EVIDENCE · 参考资料与证据来源
+          </div>
+          <h3 id="sources-heading" style="margin:0 0 10px;font-size:1.05rem;">本条目依据资料</h3>
+          <ul style="margin:0;padding-left:1.25rem;">
+            {sources.map((s) => (
+              <li style="margin-bottom:6px;">
+                <span class="mono" style="font-size:0.74rem;font-weight:800;margin-right:6px;">
+                  [{evidenceMap[s.type] || s.type}]
+                </span>
+                {s.url ? (
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" style="color:#2449E8;text-decoration:underline;font-weight:700;">
+                    {s.title}
+                  </a>
+                ) : (
+                  <strong>{s.title}</strong>
+                )}
+                {s.note && <span style="color:#4A5162;"> — {s.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <!-- Related Reading -->
+      {relatedLinks.length > 0 && (
+        <section style="margin-top:40px;padding-top:24px;border-top:2px solid #17191F;" aria-labelledby="related-heading">
+          <div class="mono" style="font-size:0.74rem;font-weight:800;color:#2449E8;margin-bottom:6px;">
+            CROSS REFERENCES · 相关百科延伸
+          </div>
+          <h3 id="related-heading" style="margin:0 0 16px;font-size:1.2rem;">关联知识条目</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">
+            {relatedLinks.map((rel) => (
+              <a
+                href={rel.href}
+                style="display:block;padding:16px;border:2px solid #17191F;background:#F8FAFC;transition:background-color 0.15s;"
+              >
+                <span class="index-badge" style="margin-bottom:8px;">{rel.code}</span>
+                <div style="font-weight:800;font-size:0.95rem;line-height:1.45;">{rel.title}</div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+
+    <ArticleToc headings={headings} entryCode={entryCode} />
+  </div>
+</BaseLayout>

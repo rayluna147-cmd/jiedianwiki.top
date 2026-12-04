@@ -1,0 +1,62 @@
+[
+  {
+    "record_id": "ph-slot-01-init",
+    "brand_id": "brand-slot-01",
+    "package_id": "pkg-slot-01-a",
+    "recorded_at": "2026-12-04",
+    "price_cny": null,
+    "traffic_gb": null,
+    "source_type": "editorial",
+    "note": "槽位初始化记录，待导入真实历史价格快照。"
+  },
+  {
+    "record_id": "ph-slot-02-init",
+    "brand_id": "brand-slot-02",
+    "package_id": "pkg-slot-02-a",
+    "recorded_at": "2026-12-04",
+    "price_cny": null,
+    "traffic_gb": null,
+    "source_type": "editorial",
+    "note": "槽位初始化记录，待导入真实历史价格快照。"
+  },
+  {
+    "record_id": "ph-slot-03-init",
+    "brand_id": "brand-slot-03",
+    "package_id": "pkg-slot-03-a",
+    "recorded_at": "2026-12-04",
+    "price_cny": null,
+    "traffic_gb": null,
+    "source_type": "editorial",
+    "note": "槽位初始化记录，待导入真实历史价格快照。"
+  },
+  {
+    "record_id": "ph-slot-04-init",
+    "brand_id": "brand-slot-04",
+    "package_id": "pkg-slot-04-a",
+    "recorded_at": "2026-12-04",
+    "price_cny": null,
+    "traffic_gb": null,
+    "source_type": "editorial",
+    "note": "槽位初始化记录，待导入真实历史价格快照。"
+  },
+  {
+    "record_id": "ph-slot-05-init",
+    "brand_id": "brand-slot-05",
+    "package_id": "pkg-slot-05-a",
+    "recorded_at": "2026-12-04",
+    "price_cny": null,
+    "traffic_gb": null,
+    "source_type": "editorial",
+    "note": "槽位初始化记录，待导入真实历史价格快照。"
+  },
+  {
+    "record_id": "ph-slot-06-init",
+    "brand_id": "brand-slot-06",
+    "package_id": "pkg-slot-06-a",
+    "recorded_at": "2026-12-04",
+    "price_cny": null,
+    "traffic_gb": null,
+    "source_type": "editorial",
+    "note": "槽位初始化记录，待导入真实历史价格快照。"
+  }
+]

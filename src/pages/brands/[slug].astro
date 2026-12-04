@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiSidebar from '../../components/WikiSidebar.astro';
+import {
+  ALL_BRANDS,
+  computeCostPerGb,
+  getPackagesByBrandId,
+  getPriceHistoryByBrandId,
+} from '../../data/brands';
+import { buildBreadcrumbLd } from '../../utils/seo';
+
+export function getStaticPaths() {
+  return ALL_BRANDS.map((brand) => ({
+    params: { slug: brand.brand_slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const packages = getPackagesByBrandId(brand.brand_id);
+const priceHistory = getPriceHistoryByBrandId(brand.brand_id);
+
+const breadcrumbs = [
+  { name: '节点志', href: '/' },
+  { name: '品牌档案库', href: '/brands/' },
+  { name: brand.brand_name, href: `/brands/${brand.brand_slug}/` },
+];
+---
+
+<BaseLayout
+  title={`${brand.brand_name} 品牌技术档案`}
+  description={brand.description}
+  jsonLd={[buildBreadcrumbLd(breadcrumbs)]}
+>
+  <div class="wiki-shell" style="grid-template-columns:272px minmax(0,1fr);" data-pagefind-body>
+    <WikiSidebar currentPath={`/brands/${brand.brand_slug}/`} />
+
+    <main class="wiki-main">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">节点志</a>
+        <span>/</span>
+        <a href="/brands/">品牌档案库</a>
+        <span>/</span>
+        <span>{brand.brand_name}</span>
+      </nav>
+
+      <header style="border-bottom:4px solid #17191F;padding-bottom:20px;margin-bottom:24px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <span class="index-badge index-badge--cobalt">{brand.brand_id}</span>
+          <span class="index-badge">
+            {brand.slot_status === 'verified' ? '已核验档案' : '待导入槽位'}
+          </span>
+          {brand.is_sponsored && (
+            <span class="index-badge index-badge--signal">商业合作披露</span>
+          )}
+        </div>
+        <h1 style="font-size:2.1rem;font-weight:800;margin:0 0 10px;">{brand.brand_name}</h1>
+        <p style="margin:0;color:#4A5162;max-width:74ch;">{brand.description}</p>
+      </header>
+
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:32px;">
+        <div style="border:2px solid #17191F;padding:16px;background:#F8FAFC;">
+          <div class="mono" style="font-size:0.72rem;color:#4A5162;">定位</div>
+          <div style="font-weight:800;margin-top:4px;">{brand.positioning}</div>
+        </div>
+        <div style="border:2px solid #17191F;padding:16px;background:#F8FAFC;">
+          <div class="mono" style="font-size:0.72rem;color:#4A5162;">线路类型</div>
+          <div style="font-weight:800;margin-top:4px;">{brand.routes.join(' / ')}</div>
+        </div>
+        <div style="border:2px solid #17191F;padding:16px;background:#F8FAFC;">
+          <div class="mono" style="font-size:0.72rem;color:#4A5162;">支持协议</div>
+          <div style="font-weight:800;margin-top:4px;">{brand.protocols.join(' / ')}</div>
+        </div>
+        <div style="border:2px solid #17191F;padding:16px;background:#F8FAFC;">
+          <div class="mono" style="font-size:0.72rem;color:#4A5162;">最后核验</div>
+          <div class="mono" style="font-weight:800;margin-top:4px;">{brand.last_verified || '尚未导入真实资料'}</div>
+        </div>
+      </section>
+
+      <h2 style="font-size:1.35rem;border-top:4px solid #17191F;padding-top:14px;">01 套餐数据库记录</h2>
+      <div class="table-scroll">
+        <table class="tech-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>计费周期</th>
+              <th>价格 (CNY)</th>
+              <th>流量配额</th>
+              <th>每 GB 成本</th>
+              <th>倍率说明</th>
+              <th>设备限制</th>
+            </tr>
+          </thead>
+          <tbody>
+            {packages.map((pkg) => (
+              <tr>
+                <td><strong>{pkg.name}</strong></td>
+                <td class="mono">{pkg.billing_cycle}</td>
+                <td class="mono">{pkg.price_cny !== null ? `¥${pkg.price_cny}` : '待导入'}</td>
+                <td class="mono">{pkg.traffic_gb !== null ? `${pkg.traffic_gb} GB` : '待导入'}</td>
+                <td class="mono">{computeCostPerGb(pkg.price_cny, pkg.traffic_gb)}</td>
+                <td>{pkg.multiplier_note}</td>
+                <td>{pkg.device_limit}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.35rem;border-top:4px solid #17191F;padding-top:14px;margin-top:36px;">02 历史价格快照</h2>
+      <div class="table-scroll">
+        <table class="tech-table">
+          <thead>
+            <tr>
+              <th>记录日期</th>
+              <th>价格 (CNY)</th>
+              <th>流量 (GB)</th>
+              <th>来源类型</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            {priceHistory.map((h) => (
+              <tr>
+                <td class="mono">{h.recorded_at}</td>
+                <td class="mono">{h.price_cny !== null ? `¥${h.price_cny}` : '待导入'}</td>
+                <td class="mono">{h.traffic_gb !== null ? `${h.traffic_gb} GB` : '待导入'}</td>
+                <td class="mono">{h.source_type}</td>
+                <td>{h.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.35rem;border-top:4px solid #17191F;padding-top:14px;margin-top:36px;">03 独立实测记录</h2>
+      {brand.test_records.length > 0 ? (
+        <div class="table-scroll">
+          <table class="tech-table">
+            <thead>
+              <tr>
+                <th>测试时间</th>
+                <th>地区 / 运营商</th>
+                <th>设备与客户端</th>
+                <th>测试方法</th>
+                <th>结果</th>
+                <th>测试限制</th>
+              </tr>
+            </thead>
+            <tbody>
+              {brand.test_records.map((t) => (
+                <tr>
+                  <td class="mono">{t.tested_at}</td>
+                  <td>{t.region} · {t.isp}</td>
+                  <td>{t.device} / {t.client}</td>
+                  <td>{t.method}</td>
+                  <td>{t.result}</td>
+                  <td>{t.limitations}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="evidence-box">
+          暂无独立实测记录。未完成真实多运营商与晚高峰采样前，本档案绝不使用“亲测”字样或虚构测速数字。
+        </div>
+      )}
+
+      <div style="margin-top:32px;">
+        <a href="/brands/" class="btn-brutal">← 返回品牌档案总库</a>
+      </div>
+    </main>
+  </div>
+</BaseLayout>

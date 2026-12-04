@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ALL_BRANDS } from '../../data/brands';
+import { WIKI_TREE } from '../../data/site';
+import { getKeywordStats } from '../../data/keywords';
+
+const allEntries = (await getCollection('wiki')).sort((a, b) => a.data.order - b.data.order);
+const kwStats = getKeywordStats();
+---
+
+<BaseLayout
+  title="HTML 网站地图与全站页面索引"
+  description="节点志 (NODE CODEX) 完整 HTML 网站地图，收录全部百科长文、线路与 IP 指南、全平台客户端百科、代理协议文档与品牌档案页。"
+>
+  <main class="swiss-container" style="padding-top:40px;padding-bottom:72px;">
+    <header style="border-bottom:4px solid #17191F;padding-bottom:20px;margin-bottom:32px;">
+      <span class="index-badge index-badge--cobalt" style="margin-bottom:10px;">HTML SITEMAP</span>
+      <h1 style="font-size:2.2rem;font-weight:800;margin:0 0 10px;">全站 HTML 网站地图</h1>
+      <p class="mono" style="margin:0;font-size:0.84rem;color:#4A5162;">
+        百科条目：{allEntries.length} 篇 · 品牌档案：{ALL_BRANDS.length} 家 · 关键词台账：{kwStats.total} 条 · XML Sitemap：<a href="/sitemap-index.xml" style="color:#2449E8;text-decoration:underline;">/sitemap-index.xml</a>
+      </p>
+    </header>
+
+    <div class="swiss-grid-gap">
+      {WIKI_TREE.map((group) => (
+        <section class="col-span-6" style="border:2px solid #17191F;padding:20px;background:#FFFFFF;">
+          <div class="mono" style="font-size:0.74rem;font-weight:800;color:#2449E8;">
+            {group.code} · {group.en}
+          </div>
+          <h2 style="font-size:1.25rem;margin:4px 0 12px;">
+            <a href={group.href} style="text-decoration:underline;">{group.title}</a>
+          </h2>
+          <ul style="margin:0;padding-left:1.2rem;line-height:1.9;font-size:0.92rem;">
+            {group.items.map((item) => (
+              <li>
+                <a href={item.href} style="color:#17191F;text-decoration:underline;">{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <section style="margin-top:32px;border:2px solid #17191F;padding:24px;background:#F8FAFC;">
+      <h2 style="font-size:1.25rem;margin:0 0 12px;">全部品牌档案页 ({ALL_BRANDS.length})</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        {ALL_BRANDS.map((b) => (
+          <a href={`/brands/${b.brand_slug}/`} class="btn-brutal" style="font-size:0.82rem;">
+            {b.brand_name}
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

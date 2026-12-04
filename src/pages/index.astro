@@ -1,0 +1,742 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompatibilityMatrix from '../components/CompatibilityMatrix.astro';
+import { HOT_SEARCH_TERMS, SITE, WIKI_TREE } from '../data/site';
+import { ALL_BRANDS } from '../data/brands';
+import { getKeywordStats } from '../data/keywords';
+
+const allEntries = (await getCollection('wiki')).sort((a, b) => a.data.order - b.data.order);
+const featuredEntries = allEntries.filter((e) => e.data.featured).slice(0, 8);
+const kwStats = getKeywordStats();
+
+const osPanels = [
+  {
+    id: 'windows',
+    label: 'Windows',
+    code: 'OS-01',
+    primary: 'Clash Verge Rev / v2rayN / sing-box',
+    deprecated: 'Clash for Windows (CFW) 已停止维护',
+    summary:
+      'Windows 端推荐采用内置 Mihomo 内核的 Clash Verge Rev 处理机场策略组分流，或采用支持多内核切换的 v2rayN 进行单节点精细调试。开启服务模式后可一键启用 TUN 虚拟网卡接管终端与游戏流量。',
+    links: [
+      { label: 'Windows 机场客户端完整指南', href: '/clients/windows/' },
+      { label: 'Clash Verge Rev 深度百科', href: '/clients/clash-verge/' },
+      { label: 'v2rayN 多内核指南', href: '/clients/v2rayn/' },
+      { label: 'Clash Meta / Mihomo 百科', href: '/clients/clash-meta/' },
+    ],
+  },
+  {
+    id: 'macos',
+    label: 'macOS',
+    code: 'OS-02',
+    primary: 'Clash Verge Rev / Stash / sing-box',
+    deprecated: '旧版 Intel-only ClashX 分支已过时',
+    summary:
+      'macOS（含 Apple Silicon M1–M4）需关注 Gatekeeper 应用签名、Network Extension 权限与终端环境变量（http_proxy / https_proxy）协同。Clash Verge Rev 免费开源，Stash 则与 iOS 共享 Clash YAML 生态。',
+    links: [
+      { label: 'macOS 机场客户端完整指南', href: '/clients/macos/' },
+      { label: 'Stash 完整指南', href: '/clients/stash/' },
+      { label: 'Clash Verge Rev 百科', href: '/clients/clash-verge/' },
+      { label: 'sing-box 统一内核指南', href: '/clients/sing-box/' },
+    ],
+  },
+  {
+    id: 'linux',
+    label: 'Linux',
+    code: 'OS-03',
+    primary: 'Mihomo / sing-box / Xray-core',
+    deprecated: '原版 Clash Go 核心已归档',
+    summary:
+      'Linux 桌面与无头服务器场景优先使用 systemd 托管 Mihomo 或 sing-box 核心，配合 TUN 模式或 TPROXY 透明代理，兼顾 Docker、Git、APT 等命令行工具的无感分流。',
+    links: [
+      { label: 'Linux 机场客户端与 systemd 指南', href: '/clients/linux/' },
+      { label: 'Mihomo 内核百科', href: '/clients/clash-meta/' },
+      { label: 'sing-box 完整指南', href: '/clients/sing-box/' },
+    ],
+  },
+  {
+    id: 'android',
+    label: 'Android',
+    code: 'OS-04',
+    primary: 'v2rayNG / CMFA / FlClash / Hiddify',
+    deprecated: '原版 Clash for Android 已停更',
+    summary:
+      'Android 通过系统 VpnService 接管全局流量，支持分应用代理（Per-App Proxy）让国内银行与本地应用直连。轻量单节点选 v2rayNG，机场 YAML 策略组选 CMFA 或 FlClash，多平台一致体验选 Hiddify。',
+    links: [
+      { label: 'Android 机场客户端完整指南', href: '/clients/android/' },
+      { label: 'v2rayNG 完整指南', href: '/clients/v2rayng/' },
+      { label: 'Clash 生态百科', href: '/clients/clash/' },
+    ],
+  },
+  {
+    id: 'ios',
+    label: 'iOS / iPadOS',
+    code: 'OS-05',
+    primary: 'Shadowrocket / Quantumult X / Stash',
+    deprecated: '国区 App Store 不提供此类工具',
+    summary:
+      'iOS 客户端受限于 App Store 沙盒与 Network Extension 内存配额（约 50MB），主力工具均为外区付费 App：Shadowrocket 协议最全且省电，Stash 原生兼容 Clash YAML，Quantumult X 擅长重写与脚本。',
+    links: [
+      { label: 'iPhone / iOS 机场客户端指南', href: '/clients/ios/' },
+      { label: 'Shadowrocket 小火箭完整指南', href: '/clients/shadowrocket/' },
+      { label: 'Quantumult X 完整指南', href: '/clients/quantumult-x/' },
+      { label: 'Stash 完整指南', href: '/clients/stash/' },
+    ],
+  },
+  {
+    id: 'clash',
+    label: 'Clash 生态',
+    code: 'OS-06',
+    primary: 'Mihomo 内核 + Clash Verge Rev / Stash',
+    deprecated: 'Clash 原核与 CFW 已于 2023 年底归档',
+    summary:
+      'Clash 生态的核心价值在于声明式 YAML 配置文件、策略组（select / url-test / fallback）与规则集（Rule-Providers）。理解内核与 GUI 的分离关系，是避免下载到停更版本或山寨软件的关键。',
+    links: [
+      { label: 'Clash 机场与家族谱系完整指南', href: '/clients/clash/' },
+      { label: 'Clash Verge Rev 百科', href: '/clients/clash-verge/' },
+      { label: 'Clash Meta 与 Mihomo 百科', href: '/clients/clash-meta/' },
+      { label: '订阅格式与兼容性研究', href: '/research/subscription-compatibility/' },
+    ],
+  },
+];
+
+const homeFaqs = [
+  {
+    q: '节点志（NODE CODEX）与普通机场推荐博客有什么区别？',
+    a: '节点志定位为中文网络代理与基础设施技术百科，而不是营销导购站。我们系统整理线路原理、IP 属性识别、协议演进、全平台客户端配置与排障方法，所有品牌档案均要求来源可核验，绝不编造虚假报价或“亲测”测速。',
+  },
+  {
+    q: '为什么客户端百科特别标注 Clash for Windows 和 SSR 已停止维护？',
+    a: '原版 Clash 核心、Clash for Windows 与 ShadowsocksR 均已停止维护，不仅缺少对 VLESS-Reality、Hysteria2、AnyTLS 等新协议的支持，还存在从非官方渠道下载到篡改安装包的安全风险。百科条目明确标注历史状态以引导读者使用活跃维护的替代品。',
+  },
+  {
+    q: '原生 IP、家宽 IP 和住宅 IP 是同一个概念吗？',
+    a: '不是。原生 IP 指 WHOIS 注册地与服务器物理机房所在地一致，但绝大多数仍属于数据中心（Hosting）IP；住宅 IP / 家宽 IP 则由当地居民宽带 ISP 分配给家庭用户，风控信任度最高，但带宽成本远高于普通机房节点。',
+  },
+  {
+    q: '品牌档案库目前为何是 6 个待导入槽位？后续可以增加更多品牌吗？',
+    a: '依据《节点志内容证据规范》，在未导入经核实的品牌官方资料前绝不杜撰品牌名称与价格。档案库采用数据驱动架构，支持无限扩展，后续导入 6 家、20 家或更多品牌均会自动生成对应档案页。',
+  },
+];
+---
+
+<BaseLayout
+  title="节点志 NODE CODEX — 中文机场、线路、协议与代理客户端技术百科"
+  description={SITE.description}
+>
+  <main data-pagefind-body>
+    <!-- ====================================================================
+         01. HERO — Neo-Brutalist Swiss Typography & Instant Encyclopedia Search
+         ==================================================================== -->
+    <section style="border-bottom:4px solid #17191F;background:#F8FAFC;">
+      <div class="swiss-container" style="padding-top:40px;padding-bottom:44px;">
+        <div class="swiss-grid-12" style="border:4px solid #17191F;background:#FFFFFF;">
+          <!-- Left 8 cols: Monumental Swiss Typography -->
+          <div class="col-span-8" style="padding:36px 36px 32px;border-right:4px solid #17191F;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px;">
+              <span class="index-badge index-badge--cobalt">VOL. 2026 · EDITION 1.0</span>
+              <span class="index-badge">TECHNICAL ENCYCLOPEDIA</span>
+              <span class="index-badge index-badge--mist">{allEntries.length} 篇深度词条 · {kwStats.total} 关键词映射</span>
+            </div>
+
+            <h1 style="margin:0;font-family:var(--font-display);font-weight:800;line-height:0.94;letter-spacing:-0.04em;font-size:clamp(3.2rem,8.4vw,6.8rem);">
+              <span class="reveal-line reveal-delay-1"><span>NODE</span></span>
+              <span class="reveal-line reveal-delay-2"><span style="color:#2449E8;">CODEX<span style="color:#FF5948;">.</span></span></span>
+            </h1>
+
+            <hr class="hr-sweep" style="margin:22px 0 18px;" />
+
+            <div class="reveal-line reveal-delay-3">
+              <span style="font-size:clamp(1.25rem,2.2vw,1.7rem);font-weight:800;letter-spacing:0.04em;">
+                节点志 — {SITE.subtitle}
+              </span>
+            </div>
+
+            <p style="margin:14px 0 24px;font-size:1.02rem;color:#4A5162;max-width:62ch;line-height:1.75;">
+              从机场选择到代理客户端，从线路技术到设备配置，系统整理网络知识，帮助用户理解、比较和解决实际问题。
+            </p>
+
+            <!-- Hero Search Bar -->
+            <div style="display:flex;flex-wrap:wrap;gap:0;border:3px solid #17191F;box-shadow:5px 5px 0 0 #2449E8;background:#F8FAFC;max-width:680px;">
+              <button
+                type="button"
+                data-open-cmd
+                style="flex:1;min-width:220px;text-align:left;padding:14px 18px;border:none;background:#FFFFFF;color:#4A5162;font-size:0.96rem;font-weight:600;cursor:pointer;"
+              >
+                搜索百科词条、客户端、协议、线路或报错... (按 / 或 Ctrl+K)
+              </button>
+              <button
+                type="button"
+                data-open-cmd
+                style="padding:14px 24px;border:none;border-left:3px solid #17191F;background:#2449E8;color:#FFFFFF;font-family:var(--font-mono);font-weight:800;cursor:pointer;"
+              >
+                检索 INDEX →
+              </button>
+            </div>
+
+            <!-- Hot Search Chips -->
+            <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span class="mono" style="font-size:0.74rem;font-weight:800;color:#4A5162;">热门索引：</span>
+              {HOT_SEARCH_TERMS.map((term) => (
+                <button
+                  type="button"
+                  data-open-cmd-query={term}
+                  style="padding:3px 9px;border:1px solid #17191F;background:#E9EDF4;font-size:0.76rem;font-weight:700;cursor:pointer;"
+                >
+                  {term}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Right 4 cols: 4 Direct Portal Strips -->
+          <div class="col-span-4" style="display:flex;flex-direction:column;background:#F8FAFC;">
+            <div style="padding:14px 20px;background:#17191F;color:#D8F36A;font-family:var(--font-mono);font-size:0.76rem;font-weight:800;letter-spacing:0.08em;">
+              QUICK PORTALS · 四大核心入口
+            </div>
+
+            <a href="/recommend/" style="flex:1;padding:20px;border-bottom:2px solid #17191F;display:flex;flex-direction:column;justify-content:space-between;background:#FFFFFF;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="index-badge index-badge--cobalt">01 PORTAL</span>
+                <span class="mono" style="font-weight:800;">→</span>
+              </div>
+              <div>
+                <div style="font-size:1.15rem;font-weight:800;margin-top:8px;">机场推荐入口</div>
+                <div style="font-size:0.82rem;color:#4A5162;">选型方法论、每 GB 成本与理性避坑指南</div>
+              </div>
+            </a>
+
+            <a href="/clients/" style="flex:1;padding:20px;border-bottom:2px solid #17191F;display:flex;flex-direction:column;justify-content:space-between;background:#D8F36A;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="index-badge index-badge--ink">02 PORTAL</span>
+                <span class="mono" style="font-weight:800;">→</span>
+              </div>
+              <div>
+                <div style="font-size:1.15rem;font-weight:800;margin-top:8px;">客户端百科入口</div>
+                <div style="font-size:0.82rem;color:#17191F;">Win / Mac / Linux / Android / iOS 兼容矩阵</div>
+              </div>
+            </a>
+
+            <a href="/routes/" style="flex:1;padding:20px;border-bottom:2px solid #17191F;display:flex;flex-direction:column;justify-content:space-between;background:#FFFFFF;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="index-badge index-badge--signal">03 PORTAL</span>
+                <span class="mono" style="font-weight:800;">→</span>
+              </div>
+              <div>
+                <div style="font-size:1.15rem;font-weight:800;margin-top:8px;">线路与 IP 知识入口</div>
+                <div style="font-size:0.82rem;color:#4A5162;">中转 / BGP / IEPL 与原生 / 家宽 / 住宅 IP</div>
+              </div>
+            </a>
+
+            <a href="/protocols/" style="flex:1;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:#E9EDF4;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="index-badge index-badge--ink">04 PORTAL</span>
+                <span class="mono" style="font-weight:800;">→</span>
+              </div>
+              <div>
+                <div style="font-size:1.15rem;font-weight:800;margin-top:8px;">协议百科入口</div>
+                <div style="font-size:0.82rem;color:#17191F;">SS / VMess / Trojan / VLESS / Hy2 / AnyTLS</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         02. ENCYCLOPEDIA TAXONOMY INDEX (01 - 08 Swiss Numbered Directory)
+         ==================================================================== -->
+    <section style="border-bottom:4px solid #17191F;background:#FFFFFF;" data-reveal>
+      <div class="swiss-container" style="padding-top:44px;padding-bottom:48px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px;">
+          <div>
+            <div class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;letter-spacing:0.1em;">
+              MASTER DIRECTORY · 01 — 08
+            </div>
+            <h2 style="font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;margin:4px 0 0;line-height:1.15;">
+              全站百科分类索引
+            </h2>
+          </div>
+          <a href="/sitemap/" class="btn-brutal">查看完整 HTML 地图 →</a>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid #17191F;border-left:3px solid #17191F;" class="dir-grid">
+          {WIKI_TREE.map((group) => {
+            const accentColor =
+              group.accent === 'cobalt'
+                ? '#2449E8'
+                : group.accent === 'signal'
+                ? '#FF5948'
+                : group.accent === 'lime'
+                ? '#D8F36A'
+                : '#17191F';
+            const numTextColor = group.accent === 'lime' ? '#17191F' : '#FFFFFF';
+            return (
+              <div style="border-right:3px solid #17191F;border-bottom:3px solid #17191F;padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;background:#F8FAFC;">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                    <span class="mono" style={`padding:4px 10px;font-size:0.9rem;font-weight:800;background:${accentColor};color:${numTextColor};border:2px solid #17191F;`}>
+                      {group.code}
+                    </span>
+                    <span class="mono" style="font-size:0.72rem;font-weight:800;color:#4A5162;">
+                      {group.en}
+                    </span>
+                  </div>
+                  <h3 style="font-size:1.18rem;font-weight:800;margin:0 0 8px;">
+                    <a href={group.href} class="link-underline">{group.title}</a>
+                  </h3>
+                  <p style="font-size:0.84rem;color:#4A5162;margin:0 0 14px;line-height:1.6;">
+                    {group.summary}
+                  </p>
+                </div>
+                <ul style="list-style:none;margin:0;padding:12px 0 0;border-top:1px solid #C8D0DF;font-size:0.82rem;">
+                  {group.items.slice(0, 4).map((item) => (
+                    <li style="margin-bottom:5px;">
+                      <a href={item.href} style="color:#17191F;font-weight:600;">
+                        ↗ {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         03. AIRPORT RECOMMENDATION DOSSIER (Asymmetric Cobalt Split)
+         ==================================================================== -->
+    <section style="border-bottom:4px solid #17191F;background:#E9EDF4;" data-reveal>
+      <div class="swiss-container" style="padding-top:44px;padding-bottom:48px;">
+        <div class="swiss-grid-12" style="border:3px solid #17191F;background:#FFFFFF;">
+          <div class="col-span-5" style="padding:32px;background:#2449E8;color:#FFFFFF;border-right:3px solid #17191F;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="index-badge" style="margin-bottom:16px;">SPECIAL DOSSIER · 机场推荐专题</span>
+              <h2 style="font-size:clamp(1.6rem,2.8vw,2.2rem);font-weight:800;line-height:1.2;margin:0 0 14px;">
+                不看营销软文：<br />用工程指标选对机场
+              </h2>
+              <p style="font-size:0.94rem;color:#E2E8F0;line-height:1.75;margin:0 0 24px;">
+                节点志将“机场推荐”从主观榜单重构为可复验的决策框架：核对入口与跨境线路、计算含倍率的每 GB 有效成本、验证客户端内核兼容性，并严格隔离商业合作披露。
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <a href="/recommend/" class="btn-brutal" style="background:#D8F36A;color:#17191F;">
+                2026 机场推荐指南 →
+              </a>
+              <a href="/ladder/" class="btn-brutal">梯子推荐对比</a>
+              <a href="/ranking/" class="btn-brutal">评估框架</a>
+            </div>
+          </div>
+
+          <div class="col-span-7" style="padding:28px 30px;">
+            <div class="mono" style="font-size:0.75rem;font-weight:800;color:#2449E8;margin-bottom:10px;">
+              DECISION MATRIX · 五类典型需求与技术配置对照
+            </div>
+            <div class="table-scroll">
+              <table class="tech-table" style="margin:0;">
+                <thead>
+                  <tr>
+                    <th>使用场景</th>
+                    <th>优先线路</th>
+                    <th>落地 IP 要求</th>
+                    <th>推荐客户端</th>
+                    <th>深度指引</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>日常检索 / 文档 / 轻量</strong></td>
+                    <td>BGP 中转 / 优质直连</td>
+                    <td>普通机房 IP 即可</td>
+                    <td>Clash Verge Rev / v2rayNG</td>
+                    <td><a href="/airport-guide/" style="color:#2449E8;font-weight:700;">新手指南</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>AI 开发 / 远程办公</strong></td>
+                    <td>IEPL / IPLC 专线</td>
+                    <td>纯净低风险原生 IP</td>
+                    <td>Clash Verge Rev + TUN</td>
+                    <td><a href="/routes/iepl/" style="color:#2449E8;font-weight:700;">IEPL 百科</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>4K 流媒体观影</strong></td>
+                    <td>大带宽 BGP / IEPL</td>
+                    <td>原生解锁或 DNS 解锁</td>
+                    <td>Stash / Shadowrocket</td>
+                    <td><a href="/ip/native/" style="color:#2449E8;font-weight:700;">原生 IP</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>跨境电商 / 社媒运营</strong></td>
+                    <td>专线前置 + 链式落地</td>
+                    <td>独享静态住宅 / 双 ISP</td>
+                    <td>Shadowrocket / sing-box</td>
+                    <td><a href="/ip/residential/" style="color:#2449E8;font-weight:700;">住宅 IP</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>恶劣弱网 / 校园网</strong></td>
+                    <td>支持 UDP 的中转/直连</td>
+                    <td>按业务需求</td>
+                    <td>Mihomo / sing-box (Hy2)</td>
+                    <td><a href="/protocols/vless/" style="color:#2449E8;font-weight:700;">协议百科</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         04. ROUTE & IP ARCHITECTURE PIPELINE (Horizontal Engineering Diagram)
+         ==================================================================== -->
+    <section style="border-bottom:4px solid #17191F;background:#FFFFFF;" data-reveal>
+      <div class="swiss-container" style="padding-top:44px;padding-bottom:48px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:24px;">
+          <div>
+            <div class="mono" style="font-size:0.78rem;font-weight:800;color:#FF5948;letter-spacing:0.08em;">
+              PACKET ARCHITECTURE · 三段解耦模型
+            </div>
+            <h2 style="font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin:4px 0 0;">
+              线路知识百科 × IP 类型百科
+            </h2>
+          </div>
+          <a href="/routes/" class="btn-brutal">全部线路与 IP 百科 →</a>
+        </div>
+
+        <!-- 3-Stage Architecture Pipeline -->
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid #17191F;margin-bottom:24px;" class="pipeline-grid">
+          <div style="padding:22px;border-right:3px solid #17191F;background:#F8FAFC;">
+            <div class="mono" style="font-size:0.74rem;font-weight:800;color:#2449E8;">STAGE 01 · 国内接入入口</div>
+            <h3 style="margin:6px 0 8px;font-size:1.15rem;">单线入口 vs BGP 多线</h3>
+            <p style="font-size:0.86rem;color:#4A5162;margin:0 0 12px;">决定你本地电信/联通/移动宽带接入代理服务器的第一跳延迟与跨网丢包率。</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <a href="/routes/bgp/" class="index-badge index-badge--cobalt">BGP 百科</a>
+              <a href="/routes/relay/" class="index-badge index-badge--mist">中转区别</a>
+            </div>
+          </div>
+
+          <div style="padding:22px;border-right:3px solid #17191F;background:#D8F36A;">
+            <div class="mono" style="font-size:0.74rem;font-weight:800;color:#17191F;">STAGE 02 · 跨境传输段</div>
+            <h3 style="margin:6px 0 8px;font-size:1.15rem;">直连 / 公网中转 / IEPL & IPLC</h3>
+            <p style="font-size:0.86rem;color:#17191F;margin:0 0 12px;">决定晚高峰（20:00–23:30）是否拥堵、过境延迟抖动幅度与核心带宽成本。</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <a href="/routes/iepl/" class="index-badge index-badge--ink">IEPL 专线</a>
+              <a href="/routes/iplc/" class="index-badge index-badge--mist">IPLC 专线</a>
+              <a href="/routes/direct/" class="index-badge index-badge--mist">CN2 GIA 直连</a>
+            </div>
+          </div>
+
+          <div style="padding:22px;background:#F8FAFC;">
+            <div class="mono" style="font-size:0.74rem;font-weight:800;color:#FF5948;">STAGE 03 · 海外落地出口</div>
+            <h3 style="margin:6px 0 8px;font-size:1.15rem;">数据中心 / 原生 / 家宽 / 住宅 IP</h3>
+            <p style="font-size:0.86rem;color:#4A5162;margin:0 0 12px;">决定目标站点（AI、流媒体、电商、银行）对你出口 IP 的归属地识别与风控等级。</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <a href="/ip/native/" class="index-badge index-badge--signal">原生 IP 百科</a>
+              <a href="/ip/home-broadband/" class="index-badge index-badge--mist">家宽 IP</a>
+              <a href="/ip/residential/" class="index-badge index-badge--mist">住宅 IP</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         05. OS & CLASH CLIENT ENCYCLOPEDIA (Interactive Tab Switcher)
+         ==================================================================== -->
+    <section style="border-bottom:4px solid #17191F;background:#F8FAFC;" data-reveal>
+      <div class="swiss-container" style="padding-top:44px;padding-bottom:48px;">
+        <div style="margin-bottom:20px;">
+          <div class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;">
+            OPERATING SYSTEM TABS · 按系统切换客户端百科
+          </div>
+          <h2 style="font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin:4px 0 0;">
+            全平台客户端百科（Windows / Mac / Linux / Android / iOS / Clash）
+          </h2>
+        </div>
+
+        <div data-os-switcher style="border:3px solid #17191F;background:#FFFFFF;">
+          <div style="display:flex;flex-wrap:wrap;border-bottom:3px solid #17191F;background:#E9EDF4;" role="tablist">
+            {osPanels.map((p, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-os-tab={p.id}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                style={
+                  idx === 0
+                    ? 'flex:1;min-width:130px;padding:14px 16px;border:none;border-right:2px solid #17191F;background:#17191F;color:#D8F36A;font-family:var(--font-mono);font-weight:800;cursor:pointer;'
+                    : 'flex:1;min-width:130px;padding:14px 16px;border:none;border-right:2px solid #17191F;background:transparent;color:#17191F;font-family:var(--font-mono);font-weight:800;cursor:pointer;'
+                }
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          {osPanels.map((p, idx) => (
+            <div
+              data-os-panel={p.id}
+              style={idx === 0 ? 'padding:28px 32px;display:block;' : 'padding:28px 32px;display:none;'}
+            >
+              <div class="swiss-grid-gap" style="align-items:start;">
+                <div class="col-span-7">
+                  <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+                    <span class="index-badge index-badge--cobalt">{p.code}</span>
+                    <span class="index-badge">主流活跃：{p.primary}</span>
+                  </div>
+                  <p style="font-size:0.98rem;line-height:1.8;margin:0 0 14px;">{p.summary}</p>
+                  <div style="padding:10px 14px;background:#FFF1F0;border-left:4px solid #FF5948;font-size:0.84rem;font-weight:700;">
+                    历史状态提示：{p.deprecated}
+                  </div>
+                </div>
+                <div class="col-span-5" style="border:2px solid #17191F;padding:18px;background:#F8FAFC;">
+                  <div class="mono" style="font-size:0.74rem;font-weight:800;color:#4A5162;margin-bottom:10px;">
+                    RECOMMENDED GUIDES · 相关深度百科
+                  </div>
+                  <ul style="list-style:none;margin:0;padding:0;">
+                    {p.links.map((lnk) => (
+                      <li style="border-bottom:1px solid #C8D0DF;padding:8px 0;">
+                        <a href={lnk.href} style="font-weight:800;color:#2449E8;">
+                          → {lnk.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         06. PROTOCOL EVOLUTION + COMPATIBILITY MATRIX
+         ==================================================================== -->
+    <section style="border-bottom:4px solid #17191F;background:#FFFFFF;" data-reveal>
+      <div class="swiss-container" style="padding-top:44px;padding-bottom:48px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px;">
+          <div>
+            <div class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;">
+              PROTOCOL & COMPATIBILITY LEDGER
+            </div>
+            <h2 style="font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin:4px 0 0;">
+              代理协议演进与客户端兼容性矩阵
+            </h2>
+          </div>
+          <a href="/protocols/" class="btn-brutal">全部协议百科 →</a>
+        </div>
+
+        <div class="table-scroll" style="margin-bottom:32px;">
+          <table class="tech-table">
+            <thead>
+              <tr>
+                <th>协议</th>
+                <th>维护状态</th>
+                <th>底层传输</th>
+                <th>核心技术特征</th>
+                <th>典型适用场景</th>
+                <th>百科入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Shadowsocks (SS-2022)</strong></td>
+                <td><span class="index-badge">活跃</span></td>
+                <td class="mono">TCP / UDP</td>
+                <td>极简 AEAD 加密、极低握手开销</td>
+                <td>IEPL / IPLC 专线与低延迟中转</td>
+                <td><a href="/protocols/ss/" style="color:#2449E8;font-weight:700;">SS 百科</a></td>
+              </tr>
+              <tr>
+                <td><strong>ShadowsocksR (SSR)</strong></td>
+                <td><span class="index-badge index-badge--signal">历史停更</span></td>
+                <td class="mono">TCP</td>
+                <td>早期协议/混淆插件，已退出主流维护</td>
+                <td>仅历史架构参考，不建议新部署</td>
+                <td><a href="/protocols/ssr/" style="color:#2449E8;font-weight:700;">SSR 归档</a></td>
+              </tr>
+              <tr>
+                <td><strong>V2Ray (VMess)</strong></td>
+                <td><span class="index-badge index-badge--mist">存量维护</span></td>
+                <td class="mono">TCP / WS / gRPC</td>
+                <td>模块化路由与传输解耦，配合 WS+TLS</td>
+                <td>传统机场与 CDN 反向代理场景</td>
+                <td><a href="/protocols/v2ray/" style="color:#2449E8;font-weight:700;">V2Ray 百科</a></td>
+              </tr>
+              <tr>
+                <td><strong>Trojan</strong></td>
+                <td><span class="index-badge">活跃生态</span></td>
+                <td class="mono">TCP + TLS</td>
+                <td>标准 HTTPS 伪装 + Fallback 回落站点</td>
+                <td>中转及具备自有域名的直连节点</td>
+                <td><a href="/protocols/trojan/" style="color:#2449E8;font-weight:700;">Trojan 百科</a></td>
+              </tr>
+              <tr>
+                <td><strong>VLESS-Reality / Hy2 / AnyTLS</strong></td>
+                <td><span class="index-badge index-badge--cobalt">前沿主流</span></td>
+                <td class="mono">TCP+TLS / QUIC</td>
+                <td>免域名借用证书 / 抗丢包 QUIC / 缓解 TLS-in-TLS</td>
+                <td>直连抗封锁、弱网提速与新一代代理</td>
+                <td><a href="/protocols/vless/" style="color:#2449E8;font-weight:700;">新协议百科</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <CompatibilityMatrix compact={true} />
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         07. BRAND ARCHIVE & LATEST DEEP ARTICLES (Editorial Split)
+         ==================================================================== -->
+    <section style="border-bottom:4px solid #17191F;background:#F8FAFC;" data-reveal>
+      <div class="swiss-container" style="padding-top:44px;padding-bottom:48px;">
+        <div class="swiss-grid-gap">
+          <!-- Brand Archive (5 cols) -->
+          <div class="col-span-5">
+            <div class="mono" style="font-size:0.76rem;font-weight:800;color:#FF5948;">
+              06 BRAND ARCHIVE · 数据驱动无限扩展
+            </div>
+            <h2 style="font-size:1.55rem;font-weight:800;margin:4px 0 12px;">
+              机场品牌档案库（{ALL_BRANDS.length} 槽位）
+            </h2>
+            <p style="font-size:0.88rem;color:#4A5162;margin:0 0 16px;">
+              未核实官方资料前保留透明槽位，绝不虚构品牌名称与价格；支持持续扩展至任意数量品牌。
+            </p>
+            <div style="border:2px solid #17191F;background:#FFFFFF;">
+              {ALL_BRANDS.map((b, i) => (
+                <a
+                  href={`/brands/${b.brand_slug}/`}
+                  style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #C8D0DF;"
+                >
+                  <span>
+                    <span class="mono" style="color:#2449E8;font-weight:800;margin-right:8px;">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <strong>{b.brand_name}</strong>
+                  </span>
+                  <span class="index-badge index-badge--mist" style="font-size:0.68rem;">
+                    {b.slot_status === 'verified' ? '已核验' : '待导入'}
+                  </span>
+                </a>
+              ))}
+            </div>
+            <div style="margin-top:14px;">
+              <a href="/brands/" class="btn-brutal btn-brutal--cobalt">管理与查看品牌档案库 →</a>
+            </div>
+          </div>
+
+          <!-- Editorial Picks & Latest Deep Articles (7 cols) -->
+          <div class="col-span-7">
+            <div class="mono" style="font-size:0.76rem;font-weight:800;color:#2449E8;">
+              EDITOR'S PICKS & LATEST ARTICLES · 编辑精选深度长文
+            </div>
+            <h2 style="font-size:1.55rem;font-weight:800;margin:4px 0 12px;">
+              核心支柱百科文章（共 {allEntries.length} 篇）
+            </h2>
+            <div style="border-top:3px solid #17191F;background:#FFFFFF;">
+              {featuredEntries.map((entry) => (
+                <a
+                  href={`/${entry.id.replace(/\.md$/, '')}/`}
+                  style="display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:14px 16px;border-bottom:1px solid #C8D0DF;border-left:2px solid #17191F;border-right:2px solid #17191F;"
+                >
+                  <span class="index-badge">{entry.data.entryCode}</span>
+                  <div>
+                    <div style="font-weight:800;font-size:0.98rem;">{entry.data.title}</div>
+                    <div style="font-size:0.82rem;color:#4A5162;margin-top:3px;">{entry.data.description}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         08. FAQ ACCORDION
+         ==================================================================== -->
+    <section style="background:#FFFFFF;" data-reveal>
+      <div class="swiss-container" style="padding-top:44px;padding-bottom:64px;">
+        <div class="swiss-grid-gap">
+          <div class="col-span-4">
+            <div class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;">FAQ · 常见问题</div>
+            <h2 style="font-size:1.75rem;font-weight:800;margin:6px 0 12px;">
+              关于节点志与核心概念
+            </h2>
+            <p style="font-size:0.92rem;color:#4A5162;margin:0 0 18px;">
+              遇到订阅更新失败、节点超时、DNS 污染或客户端冲突？请直接查阅结构化排障手册。
+            </p>
+            <a href="/troubleshooting/" class="btn-brutal btn-brutal--signal">进入故障排查手册 →</a>
+          </div>
+
+          <div class="col-span-8">
+            {homeFaqs.map((item, idx) => (
+              <details class="wiki-accordion" open={idx === 0}>
+                <summary>
+                  <span>
+                    <span class="mono" style="color:#2449E8;margin-right:8px;">Q{String(idx + 1).padStart(2, '0')}</span>
+                    {item.q}
+                  </span>
+                  <span class="mono">+</span>
+                </summary>
+                <div class="wiki-accordion__body">{item.a}</div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  @media (max-width: 1024px) {
+    .dir-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .pipeline-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .pipeline-grid > div {
+      border-right: none !important;
+      border-bottom: 3px solid #17191F;
+    }
+    .pipeline-grid > div:last-child {
+      border-bottom: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .dir-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-os-switcher]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-os-tab]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-os-panel]');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.osTab;
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.style.background = active ? '#17191F' : 'transparent';
+          t.style.color = active ? '#D8F36A' : '#17191F';
+        });
+        panels.forEach((p) => {
+          p.style.display = p.dataset.osPanel === id ? 'block' : 'none';
+        });
+      });
+    });
+  });
+</script>

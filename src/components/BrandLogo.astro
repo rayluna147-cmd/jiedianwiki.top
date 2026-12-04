@@ -1,0 +1,33 @@
+---
+interface Props {
+  size?: number;
+  showText?: boolean;
+  inverted?: boolean;
+}
+const { size = 34, showText = true, inverted = false } = Astro.props;
+---
+
+<span class="brand-logo-wrap" style="display:inline-flex;align-items:center;gap:12px;">
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <rect x="2" y="2" width="60" height="60" fill={inverted ? '#17191F' : '#F8FAFC'} stroke={inverted ? '#F8FAFC' : '#17191F'} stroke-width="4" />
+    <rect x="2" y="2" width="12" height="60" fill="#2449E8" stroke={inverted ? '#F8FAFC' : '#17191F'} stroke-width="4" />
+    <rect x="48" y="2" width="14" height="14" fill="#D8F36A" stroke={inverted ? '#F8FAFC' : '#17191F'} stroke-width="4" />
+    <path d="M21 48V18H26.5L36.5 36V18H42V48H36.5L26.5 30V48H21Z" fill={inverted ? '#F8FAFC' : '#17191F'} />
+    <rect x="47" y="22" width="10" height="5" fill="#FF5948" />
+    <rect x="47" y="22" width="5" height="26" fill="#FF5948" />
+    <rect x="47" y="43" width="10" height="5" fill="#FF5948" />
+  </svg>
+  {showText && (
+    <span class="brand-wordmark">
+      <span class="brand-wordmark__en" style={inverted ? 'color:#F8FAFC;' : undefined}>NODE CODEX</span>
+      <span class="brand-wordmark__zh" style={inverted ? 'color:#D8F36A;' : undefined}>节点志 · 技术百科</span>
+    </span>
+  )}
+</span>

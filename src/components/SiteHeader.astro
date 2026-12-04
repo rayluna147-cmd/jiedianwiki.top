@@ -1,0 +1,119 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { PRIMARY_NAV, WIKI_TREE } from '../data/site';
+
+interface Props {
+  currentPath: string;
+}
+const { currentPath } = Astro.props;
+
+function isNavActive(href: string, current: string): boolean {
+  if (href === '/') return current === '/' || current === '';
+  if (href === '/routes/') return current.startsWith('/routes') || current.startsWith('/ip');
+  return current.startsWith(href.replace(/\/$/, ''));
+}
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="brand-lockup" aria-label="节点志 NODE CODEX 首页">
+      <BrandLogo size={34} />
+    </a>
+
+    <nav class="primary-nav" aria-label="主导航">
+      {PRIMARY_NAV.map((item) => (
+        <a
+          href={item.href}
+          class={isNavActive(item.href, currentPath) ? 'is-active' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="cmd-trigger" data-open-cmd aria-label="打开全站百科搜索">
+        <span>索引搜索</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <button type="button" class="mobile-menu-btn" data-open-drawer aria-label="打开百科目录菜单">
+        目录 ☰
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Drawer Navigation -->
+<div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div class="mobile-drawer__panel">
+    <div class="mobile-drawer__head">
+      <strong class="mono" style="letter-spacing:0.08em;">NODE CODEX · 百科目录</strong>
+      <button
+        type="button"
+        data-close-drawer
+        style="background:#D8F36A;color:#17191F;border:2px solid #17191F;padding:4px 10px;font-weight:800;cursor:pointer;"
+      >
+        关闭 ✕
+      </button>
+    </div>
+    <div style="padding:12px 16px;border-bottom:2px solid #17191F;display:flex;flex-wrap:wrap;gap:6px;">
+      {PRIMARY_NAV.map((item) => (
+        <a
+          href={item.href}
+          class="index-badge index-badge--mist"
+          style={isNavActive(item.href, currentPath) ? 'background:#2449E8;color:#fff;' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+    <div>
+      {WIKI_TREE.map((group) => (
+        <details class="tree-group" open={group.items.some((i) => currentPath.startsWith(i.href))}>
+          <summary>
+            <span>
+              <span class="tree-group__num">{group.code}</span>
+              {group.title}
+            </span>
+            <span class="mono" style="font-size:0.75rem;">+</span>
+          </summary>
+          <ul class="tree-links">
+            {group.items.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class={currentPath === item.href ? 'is-current' : undefined}
+                >
+                  <span>{item.label}</span>
+                  {item.tag && <span class="index-badge index-badge--signal" style="font-size:0.65rem;">{item.tag}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  const drawer = document.getElementById('mobile-drawer');
+  document.querySelectorAll('[data-open-drawer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      drawer?.classList.add('is-open');
+      drawer?.setAttribute('aria-hidden', 'false');
+    });
+  });
+  document.querySelectorAll('[data-close-drawer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      drawer?.classList.remove('is-open');
+      drawer?.setAttribute('aria-hidden', 'true');
+    });
+  });
+  drawer?.addEventListener('click', (e) => {
+    if (e.target === drawer) {
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+  });
+</script>

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://jiedianwiki.top/sitemap-index.xml
+
+# Bing / Google / AI Crawlers explicit allow
+User-agent: Bingbot
+Allow: /
+
+User-agent: Googlebot
+Allow: /

@@ -1,0 +1,72 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { SITE } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <BrandLogo size={36} inverted={true} />
+      <p style="margin:16px 0 12px;font-size:0.88rem;color:#CBD5E1;line-height:1.7;">
+        {SITE.slogan}
+      </p>
+      <p style="margin:0;font-size:0.78rem;color:#94A3B8;line-height:1.65;">
+        独立中文网络代理与基础设施技术百科。严守证据来源分级，商业信息与客观评测严格隔离，不编造未核实的实测与报价数据。
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h3>01 选型与指南</h3>
+      <ul>
+        <li><a href="/recommend/">2026 机场推荐指南</a></li>
+        <li><a href="/ladder/">梯子推荐完整指南</a></li>
+        <li><a href="/ranking/">机场独立评估框架</a></li>
+        <li><a href="/airport-basics/">机场是什么百科</a></li>
+        <li><a href="/airport-guide/">新手机场配置教程</a></li>
+        <li><a href="/brands/">机场品牌档案库</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>02 线路与 IP</h3>
+      <ul>
+        <li><a href="/routes/relay/">中转 / BGP / 直连区别</a></li>
+        <li><a href="/routes/iepl/">IEPL 国际以太网专线</a></li>
+        <li><a href="/routes/iplc/">IPLC 私有租用线路</a></li>
+        <li><a href="/routes/direct/">CN2 GIA 与直连线路</a></li>
+        <li><a href="/ip/native/">原生 / 家宽 / 住宅 IP</a></li>
+        <li><a href="/ip/residential/">住宅 IP 与风控边界</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>03 客户端与协议</h3>
+      <ul>
+        <li><a href="/clients/">全平台兼容性矩阵</a></li>
+        <li><a href="/clients/clash-verge/">Clash Verge Rev 百科</a></li>
+        <li><a href="/clients/clash-meta/">Mihomo 内核百科</a></li>
+        <li><a href="/clients/shadowrocket/">Shadowrocket 小火箭</a></li>
+        <li><a href="/clients/v2rayn/">v2rayN 完整指南</a></li>
+        <li><a href="/clients/sing-box/">sing-box 统一内核</a></li>
+        <li><a href="/protocols/vless/">VLESS / Hy2 / AnyTLS</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>04 档案与索引</h3>
+      <ul>
+        <li><a href="/troubleshooting/">故障排查手册</a></li>
+        <li><a href="/research/">深度研究报告</a></li>
+        <li><a href="/glossary/">技术术语词典</a></li>
+        <li><a href="/sitemap/">HTML 网站地图</a></li>
+        <li><a href="/sitemap-index.xml">XML Sitemap</a></li>
+        <li><a href="/rss.xml">RSS 订阅源</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© {SITE.foundedYear} {SITE.nameZh} ({SITE.nameEn}) · {SITE.domain}</span>
+    <span>NEO-BRUTALIST SWISS EDITORIAL ENCYCLOPEDIA · BUILT WITH ASTRO SSG</span>
+  </div>
+</footer>

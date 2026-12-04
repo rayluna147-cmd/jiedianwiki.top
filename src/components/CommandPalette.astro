@@ -1,0 +1,188 @@
+---
+import { HOT_SEARCH_TERMS } from '../data/site';
+---
+
+<div class="cmd-modal" id="cmd-modal" role="dialog" aria-modal="true" aria-label="全站百科命令面板" aria-hidden="true">
+  <div class="cmd-dialog">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#2449E8;color:#fff;border-bottom:2px solid #17191F;">
+      <span class="mono" style="font-size:0.78rem;font-weight:800;letter-spacing:0.08em;">
+        NODE CODEX · COMMAND PALETTE (文章 / 品牌 / 客户端 / 协议 / 线路 / 术语 / 关键词)
+      </span>
+      <button
+        type="button"
+        id="cmd-close"
+        style="background:#D8F36A;color:#17191F;border:2px solid #17191F;padding:2px 8px;font-family:var(--font-mono);font-size:0.75rem;font-weight:800;cursor:pointer;"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div class="cmd-input-row">
+      <span class="mono" style="padding-left:16px;font-weight:800;color:#2449E8;">/</span>
+      <input
+        id="cmd-input"
+        type="search"
+        placeholder="输入关键词：如 Clash Verge Rev、IEPL、原生IP、AnyTLS、订阅失效、品牌槽位..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div style="padding:10px 16px;border-bottom:1px solid #C8D0DF;background:#E9EDF4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+      <span class="mono" style="font-size:0.7rem;font-weight:800;color:#4A5162;">热门检索：</span>
+      {HOT_SEARCH_TERMS.slice(0, 7).map((term) => (
+        <button
+          type="button"
+          class="cmd-hot-btn"
+          data-hot-term={term}
+          style="background:#F8FAFC;border:1px solid #17191F;padding:2px 8px;font-size:0.74rem;font-weight:700;cursor:pointer;"
+        >
+          {term}
+        </button>
+      ))}
+    </div>
+
+    <div class="cmd-results" id="cmd-results">
+      <p class="mono" style="padding:12px;font-size:0.82rem;color:#4A5162;">
+        正在加载全站索引，或直接输入关键词开始检索...
+      </p>
+    </div>
+
+    <div style="padding:8px 16px;border-top:2px solid #17191F;background:#F8FAFC;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.72rem;color:#4A5162;">
+      <span>快捷键：Ctrl+K 或 / 打开 · ESC 关闭</span>
+      <span id="cmd-count">0 条结果</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface SearchItem {
+    type: string;
+    title: string;
+    subtitle: string;
+    href: string;
+    keywords: string;
+  }
+
+  const modal = document.getElementById('cmd-modal');
+  const input = document.getElementById('cmd-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('cmd-results');
+  const countEl = document.getElementById('cmd-count');
+  const closeBtn = document.getElementById('cmd-close');
+
+  let indexCache: SearchItem[] | null = null;
+
+  async function loadIndex(): Promise<SearchItem[]> {
+    if (indexCache) return indexCache;
+    try {
+      const res = await fetch('/search-index.json');
+      if (res.ok) {
+        indexCache = await res.json();
+        return indexCache || [];
+      }
+    } catch {
+      // Fallback empty
+    }
+    return [];
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function renderResults(items: SearchItem[], query: string) {
+    if (!resultsEl || !countEl) return;
+    const q = query.trim().toLowerCase();
+    const matched = q
+      ? items.filter((item) => {
+          const hay = `${item.title} ${item.subtitle} ${item.keywords} ${item.type}`.toLowerCase();
+          return q.split(/\s+/).every((part) => hay.includes(part));
+        })
+      : items.slice(0, 14);
+
+    countEl.textContent = `${matched.length} 条结果`;
+
+    if (!matched.length) {
+      resultsEl.innerHTML = `<div style="padding:20px;font-family:var(--font-mono);font-size:0.86rem;">未找到与 “${escapeHtml(query)}” 匹配的百科条目，请尝试更简短的关键词（如 Clash、IEPL、原生IP、VLESS）。</div>`;
+      return;
+    }
+
+    resultsEl.innerHTML = matched
+      .slice(0, 30)
+      .map(
+        (item) => `
+      <a class="cmd-result-item" href="${escapeHtml(item.href)}">
+        <div style="min-width:0;">
+          <div style="font-weight:800;font-size:0.94rem;margin-bottom:2px;">${escapeHtml(item.title)}</div>
+          <div style="font-size:0.8rem;color:#4A5162;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:560px;">${escapeHtml(item.subtitle)}</div>
+        </div>
+        <span class="index-badge index-badge--mist" style="flex-shrink:0;">${escapeHtml(item.type)}</span>
+      </a>`
+      )
+      .join('');
+  }
+
+  async function openModal(initialQuery = '') {
+    if (!modal || !input) return;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    input.value = initialQuery;
+    setTimeout(() => input.focus(), 20);
+    const data = await loadIndex();
+    renderResults(data, initialQuery);
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  document.querySelectorAll('[data-open-cmd]').forEach((el) => {
+    el.addEventListener('click', () => openModal(''));
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-open-cmd-query]').forEach((el) => {
+    el.addEventListener('click', () => openModal(el.dataset.openCmdQuery || ''));
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.cmd-hot-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const term = btn.dataset.hotTerm || '';
+      if (input) input.value = term;
+      const data = await loadIndex();
+      renderResults(data, term);
+      input?.focus();
+    });
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  input?.addEventListener('input', async () => {
+    const data = await loadIndex();
+    renderResults(data, input.value);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const target = e.target as HTMLElement | null;
+    const isTyping =
+      target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal?.classList.contains('is-open')) closeModal();
+      else openModal('');
+    } else if (e.key === '/' && !isTyping && !modal?.classList.contains('is-open')) {
+      e.preventDefault();
+      openModal('');
+    } else if (e.key === 'Escape' && modal?.classList.contains('is-open')) {
+      closeModal();
+    }
+  });
+</script>

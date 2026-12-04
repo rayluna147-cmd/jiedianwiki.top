@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiSidebar from '../../components/WikiSidebar.astro';
+import { buildBreadcrumbLd, buildItemListLd } from '../../utils/seo';
+
+const routeEntries = (await getCollection('wiki', (e) => e.data.category === 'routes')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const ipEntries = (await getCollection('wiki', (e) => e.data.category === 'ip')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const breadcrumbs = [
+  { name: '节点志', href: '/' },
+  { name: '线路与 IP 知识百科', href: '/routes/' },
+];
+
+const jsonLd = [
+  buildBreadcrumbLd(breadcrumbs),
+  buildItemListLd(
+    '线路与 IP 技术百科索引',
+    [...routeEntries, ...ipEntries].map((e) => ({
+      name: e.data.title,
+      href: `/${e.id.replace(/\.md$/, '')}/`,
+    }))
+  ),
+];
+---
+
+<BaseLayout
+  title="线路与 IP 知识百科：中转、BGP、IEPL/IPLC 与原生/家宽/住宅 IP"
+  description="系统梳理机场线路架构（公网中转、BGP 多线、直连 CN2 GIA、IEPL/IPLC 专线）与落地 IP 属性（数据中心 IP、原生 IP、家宽 IP、住宅 IP）的底层原理与鉴别方法。"
+  jsonLd={jsonLd}
+>
+  <div class="wiki-shell" style="grid-template-columns:272px minmax(0,1fr);" data-pagefind-body>
+    <WikiSidebar currentPath="/routes/" />
+
+    <main class="wiki-main">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">节点志</a>
+        <span>/</span>
+        <span>02 线路与 IP 知识</span>
+      </nav>
+
+      <header style="border-bottom:4px solid #17191F;padding-bottom:24px;margin-bottom:28px;">
+        <span class="index-badge index-badge--signal" style="margin-bottom:12px;">SEC 02 · ROUTE & IP KNOWLEDGE</span>
+        <h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;margin:0 0 12px;line-height:1.15;">
+          线路与 IP 技术知识百科
+        </h1>
+        <p style="font-size:1.02rem;color:#4A5162;margin:0;max-width:74ch;">
+          理解一条代理链路必须拆解为三个独立层级：<strong>国内入口（单线 / BGP）</strong>、<strong>跨境传输（直连 / 公网中转 / IEPL / IPLC）</strong>与<strong>海外落地 IP（数据中心 / 原生 / 家宽 / 住宅）</strong>。
+        </p>
+      </header>
+
+      <section style="margin-bottom:40px;">
+        <h2 style="font-size:1.4rem;border-top:4px solid #17191F;padding-top:14px;margin-bottom:16px;">
+          A. 跨境线路与入口路由 ({routeEntries.length})
+        </h2>
+        <div style="border-top:2px solid #17191F;">
+          {routeEntries.map((entry) => (
+            <a
+              href={`/${entry.id.replace(/\.md$/, '')}/`}
+              style="display:grid;grid-template-columns:92px minmax(0,1fr) 110px;gap:14px;align-items:center;padding:16px 10px;border-bottom:1px solid #C8D0DF;"
+            >
+              <span class="index-badge index-badge--cobalt">{entry.data.entryCode}</span>
+              <div>
+                <div style="font-weight:800;font-size:1.02rem;">{entry.data.title}</div>
+                <div style="font-size:0.86rem;color:#4A5162;margin-top:2px;">{entry.data.description}</div>
+              </div>
+              <span class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;text-align:right;">
+                进入百科 →
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 style="font-size:1.4rem;border-top:4px solid #17191F;padding-top:14px;margin-bottom:16px;">
+          B. 落地 IP 属性与风控识别 ({ipEntries.length})
+        </h2>
+        <div style="border-top:2px solid #17191F;">
+          {ipEntries.map((entry) => (
+            <a
+              href={`/${entry.id.replace(/\.md$/, '')}/`}
+              style="display:grid;grid-template-columns:92px minmax(0,1fr) 110px;gap:14px;align-items:center;padding:16px 10px;border-bottom:1px solid #C8D0DF;"
+            >
+              <span class="index-badge index-badge--signal">{entry.data.entryCode}</span>
+              <div>
+                <div style="font-weight:800;font-size:1.02rem;">{entry.data.title}</div>
+                <div style="font-size:0.86rem;color:#4A5162;margin-top:2px;">{entry.data.description}</div>
+              </div>
+              <span class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;text-align:right;">
+                进入百科 →
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+</BaseLayout>

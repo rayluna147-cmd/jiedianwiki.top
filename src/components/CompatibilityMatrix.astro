@@ -1,0 +1,159 @@
+---
+import { COMPATIBILITY_MATRIX, type SupportLevel } from '../data/compatibility';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+function badge(level: SupportLevel) {
+  switch (level) {
+    case 'yes':
+      return { text: '支持', cls: 'background:#D8F36A;color:#17191F;' };
+    case 'partial':
+      return { text: '部分/依赖内核', cls: 'background:#E9EDF4;color:#17191F;' };
+    case 'no':
+      return { text: '不支持', cls: 'background:#17191F;color:#F8FAFC;' };
+    default:
+      return { text: '未知', cls: 'background:#FF5948;color:#FFFFFF;' };
+  }
+}
+
+const osFilters = ['ALL', 'Windows', 'macOS', 'Linux', 'Android', 'iOS'] as const;
+---
+
+<section class="compat-matrix-block" data-compat-root>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;" role="tablist" aria-label="按操作系统筛选客户端">
+      {osFilters.map((os, idx) => (
+        <button
+          type="button"
+          class="compat-os-tab"
+          data-os-filter={os}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          style={
+            idx === 0
+              ? 'padding:6px 12px;border:2px solid #17191F;background:#2449E8;color:#fff;font-family:var(--font-mono);font-size:0.78rem;font-weight:800;cursor:pointer;'
+              : 'padding:6px 12px;border:2px solid #17191F;background:#F8FAFC;color:#17191F;font-family:var(--font-mono);font-size:0.78rem;font-weight:800;cursor:pointer;'
+          }
+        >
+          {os === 'ALL' ? '全部平台' : os}
+        </button>
+      ))}
+    </div>
+
+    <label style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:0.78rem;font-weight:700;cursor:pointer;">
+      <input type="checkbox" data-hide-deprecated checked />
+      隐藏已停止维护的历史客户端（如 CFW）
+    </label>
+  </div>
+
+  <div class="table-scroll">
+    <table class="tech-table">
+      <thead>
+        <tr>
+          <th>客户端 / 内核</th>
+          <th>状态</th>
+          <th>支持系统</th>
+          <th>核心内核</th>
+          {!compact && <th>配置格式</th>}
+          <th>SS</th>
+          <th>SSR</th>
+          <th>VMess</th>
+          <th>Trojan</th>
+          <th>VLESS</th>
+          <th>Hy2</th>
+          <th>AnyTLS</th>
+          <th>TUN</th>
+        </tr>
+      </thead>
+      <tbody>
+        {COMPATIBILITY_MATRIX.map((row) => (
+          <tr
+            data-compat-row
+            data-os-list={row.os.join(',')}
+            data-status={row.status}
+            style={row.status === 'deprecated' ? 'display:none;background:#FFF1F0;' : undefined}
+          >
+            <td>
+              <a href={row.href} style="font-weight:800;color:#2449E8;text-decoration:underline;">
+                {row.name}
+              </a>
+              <div class="mono" style="font-size:0.7rem;color:#4A5162;">{row.entityType}</div>
+            </td>
+            <td>
+              <span
+                class="index-badge"
+                style={
+                  row.status === 'deprecated'
+                    ? 'background:#FF5948;color:#fff;font-size:0.68rem;'
+                    : 'background:#E9EDF4;color:#17191F;font-size:0.68rem;'
+                }
+              >
+                {row.statusLabel}
+              </span>
+            </td>
+            <td class="mono" style="font-size:0.76rem;">{row.os.join(' / ')}</td>
+            <td style="font-size:0.8rem;">{row.kernel}</td>
+            {!compact && <td style="font-size:0.78rem;">{row.configFormat.join('、')}</td>}
+            {(['ss', 'ssr', 'vmess', 'trojan', 'vless', 'hysteria2', 'anytls'] as const).map((proto) => {
+              const b = badge(row.protocols[proto]);
+              return (
+                <td>
+                  <span class="mono" style={`display:inline-block;padding:2px 6px;font-size:0.7rem;font-weight:800;border:1px solid #17191F;${b.cls}`}>
+                    {b.text}
+                  </span>
+                </td>
+              );
+            })}
+            <td>
+              <span class="mono" style={`display:inline-block;padding:2px 6px;font-size:0.7rem;font-weight:800;border:1px solid #17191F;${badge(row.tunSupport).cls}`}>
+                {badge(row.tunSupport).text}
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mono" style="font-size:0.74rem;color:#4A5162;margin-top:8px;">
+    说明：标注“未知”表示该客户端闭源或上游尚未公布明确版本承诺；标注“部分/依赖内核”表示需切换至较新 Xray/Mihomo/sing-box 内核。
+  </p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compat-root]').forEach((root) => {
+    let activeOs = 'ALL';
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-os-filter]');
+    const checkbox = root.querySelector<HTMLInputElement>('[data-hide-deprecated]');
+    const rows = root.querySelectorAll<HTMLTableRowElement>('[data-compat-row]');
+
+    function applyFilter() {
+      const hideDeprecated = checkbox?.checked ?? true;
+      rows.forEach((row) => {
+        const osList = (row.dataset.osList || '').split(',');
+        const status = row.dataset.status || 'active';
+        const osOk = activeOs === 'ALL' || osList.includes(activeOs);
+        const statusOk = !hideDeprecated || status !== 'deprecated';
+        row.style.display = osOk && statusOk ? '' : 'none';
+      });
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeOs = tab.dataset.osFilter || 'ALL';
+        tabs.forEach((t) => {
+          const selected = t === tab;
+          t.setAttribute('aria-selected', selected ? 'true' : 'false');
+          t.style.background = selected ? '#2449E8' : '#F8FAFC';
+          t.style.color = selected ? '#FFFFFF' : '#17191F';
+        });
+        applyFilter();
+      });
+    });
+
+    checkbox?.addEventListener('change', applyFilter);
+    applyFilter();
+  });
+</script>

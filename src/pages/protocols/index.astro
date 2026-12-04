@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiSidebar from '../../components/WikiSidebar.astro';
+import { buildBreadcrumbLd, buildItemListLd } from '../../utils/seo';
+
+const protoEntries = (await getCollection('wiki', (e) => e.data.category === 'protocols')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const breadcrumbs = [
+  { name: '节点志', href: '/' },
+  { name: '代理协议百科', href: '/protocols/' },
+];
+
+const jsonLd = [
+  buildBreadcrumbLd(breadcrumbs),
+  buildItemListLd(
+    '代理协议技术百科索引',
+    protoEntries.map((e) => ({ name: e.data.title, href: `/${e.id.replace(/\.md$/, '')}/` }))
+  ),
+];
+---
+
+<BaseLayout
+  title="代理协议百科：SS、SSR、VMess、Trojan、VLESS、Hysteria2 与 AnyTLS"
+  description="系统解析主流与新一代网络代理协议的加密架构、传输层特性、抗探测能力、历史归档状态与客户端内核兼容要求。"
+  jsonLd={jsonLd}
+>
+  <div class="wiki-shell" style="grid-template-columns:272px minmax(0,1fr);" data-pagefind-body>
+    <WikiSidebar currentPath="/protocols/" />
+
+    <main class="wiki-main">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">节点志</a>
+        <span>/</span>
+        <span>04 代理协议百科</span>
+      </nav>
+
+      <header style="border-bottom:4px solid #17191F;padding-bottom:24px;margin-bottom:28px;">
+        <span class="index-badge index-badge--ink" style="margin-bottom:12px;">SEC 04 · PROTOCOL WIKI</span>
+        <h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;margin:0 0 12px;line-height:1.15;">
+          代理协议演进与技术百科
+        </h1>
+        <p style="font-size:1.02rem;color:#4A5162;margin:0;max-width:74ch;">
+          从极简 AEAD 加密的 Shadowsocks、模块化 VMess、标准 HTTPS 伪装的 Trojan，到免域名 VLESS-Reality、基于 QUIC 的 Hysteria2 与缓解 TLS-in-TLS 特征的 AnyTLS。
+        </p>
+      </header>
+
+      <div style="border-top:2px solid #17191F;">
+        {protoEntries.map((entry) => (
+          <a
+            href={`/${entry.id.replace(/\.md$/, '')}/`}
+            style="display:grid;grid-template-columns:100px minmax(0,1fr) 120px;gap:16px;align-items:center;padding:18px 12px;border-bottom:1px solid #C8D0DF;"
+          >
+            <span class="index-badge">{entry.data.entryCode}</span>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:1.04rem;">{entry.data.title}</strong>
+                {entry.data.status !== 'active' && (
+                  <span class="index-badge index-badge--signal">历史归档</span>
+                )}
+              </div>
+              <div style="font-size:0.86rem;color:#4A5162;margin-top:4px;">{entry.data.description}</div>
+            </div>
+            <span class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;text-align:right;">
+              查看原理 →
+            </span>
+          </a>
+        ))}
+      </div>
+    </main>
+  </div>
+</BaseLayout>

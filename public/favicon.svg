@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Neo-Brutalist Swiss Codex Book-Page Index Mark: N + C -->
+  <rect x="2" y="2" width="60" height="60" fill="#F8FAFC" stroke="#17191F" stroke-width="4"/>
+  <!-- Spine bar (Cobalt Blue) -->
+  <rect x="2" y="2" width="12" height="60" fill="#2449E8" stroke="#17191F" stroke-width="4"/>
+  <!-- Index tab (Acid Lime) -->
+  <rect x="48" y="2" width="14" height="14" fill="#D8F36A" stroke="#17191F" stroke-width="4"/>
+  <!-- Geometric N + C Monograph inside page -->
+  <path d="M21 48V18H26.5L36.5 36V18H42V48H36.5L26.5 30V48H21Z" fill="#17191F"/>
+  <!-- Signal Red codex bracket / C accent -->
+  <rect x="47" y="22" width="10" height="5" fill="#FF5948"/>
+  <rect x="47" y="22" width="5" height="26" fill="#FF5948"/>
+  <rect x="47" y="43" width="10" height="5" fill="#FF5948"/>
+</svg>

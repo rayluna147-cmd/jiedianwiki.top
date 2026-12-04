@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiSidebar from '../../components/WikiSidebar.astro';
+import { GLOSSARY } from '../../data/glossary';
+import { buildBreadcrumbLd } from '../../utils/seo';
+
+const breadcrumbs = [
+  { name: '节点志', href: '/' },
+  { name: '技术术语词典', href: '/glossary/' },
+];
+---
+
+<BaseLayout
+  title="技术术语词典：线路、IP、协议与代理客户端核心概念定义"
+  description="节点志标准技术术语表：精确定义 IEPL、IPLC、BGP、CN2 GIA、原生 IP、住宅 IP、Mihomo、sing-box、TUN 模式、节点倍率、VLESS-Reality、Hysteria2 与 AnyTLS。"
+  jsonLd={[buildBreadcrumbLd(breadcrumbs)]}
+>
+  <div class="wiki-shell" style="grid-template-columns:272px minmax(0,1fr);" data-pagefind-body>
+    <WikiSidebar currentPath="/glossary/" />
+
+    <main class="wiki-main">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">节点志</a>
+        <span>/</span>
+        <span>术语词典 GLOSSARY</span>
+      </nav>
+
+      <header style="border-bottom:4px solid #17191F;padding-bottom:24px;margin-bottom:28px;">
+        <span class="index-badge" style="margin-bottom:12px;">ENTITY LEXICON · {GLOSSARY.length} 词条</span>
+        <h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;margin:0 0 12px;line-height:1.15;">
+          网络代理技术术语词典
+        </h1>
+        <p style="font-size:1.02rem;color:#4A5162;margin:0;max-width:74ch;">
+          消除行业营销混淆，为搜索引擎与读者提供精准、可引用的标准实体定义与交叉链接。
+        </p>
+      </header>
+
+      <div style="border-top:2px solid #17191F;">
+        {GLOSSARY.map((item, idx) => (
+          <article
+            id={item.id}
+            style="display:grid;grid-template-columns:80px 240px minmax(0,1fr);gap:20px;padding:18px 12px;border-bottom:1px solid #C8D0DF;align-items:start;"
+          >
+            <span class="mono" style="font-weight:800;color:#2449E8;">G-{String(idx + 1).padStart(2, '0')}</span>
+            <div>
+              <strong style="font-size:1.04rem;display:block;">{item.term}</strong>
+              <span class="mono" style="font-size:0.74rem;color:#4A5162;">{item.en}</span>
+              <div style="margin-top:6px;">
+                <span class="index-badge index-badge--mist" style="font-size:0.68rem;">{item.category}</span>
+              </div>
+            </div>
+            <div>
+              <p style="margin:0 0 8px;font-size:0.94rem;line-height:1.75;">{item.definition}</p>
+              <a href={item.relatedHref} class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;text-decoration:underline;">
+                查看深度百科条目 →
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </main>
+  </div>
+</BaseLayout>

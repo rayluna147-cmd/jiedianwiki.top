@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiSidebar from '../../components/WikiSidebar.astro';
+import CompatibilityMatrix from '../../components/CompatibilityMatrix.astro';
+import { buildBreadcrumbLd, buildItemListLd } from '../../utils/seo';
+
+const clientEntries = (await getCollection('wiki', (e) => e.data.category === 'clients')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const breadcrumbs = [
+  { name: '节点志', href: '/' },
+  { name: '客户端百科与兼容矩阵', href: '/clients/' },
+];
+
+const jsonLd = [
+  buildBreadcrumbLd(breadcrumbs),
+  buildItemListLd(
+    '全平台代理客户端百科索引',
+    clientEntries.map((e) => ({ name: e.data.title, href: `/${e.id.replace(/\.md$/, '')}/` }))
+  ),
+];
+---
+
+<BaseLayout
+  title="客户端百科与全平台协议兼容性矩阵"
+  description="涵盖 Windows、macOS、Linux、Android、iOS 全平台代理客户端与内核百科，提供 Clash Verge Rev、Mihomo、v2rayN、v2rayNG、Shadowrocket、Quantumult X、Stash、sing-box 交互式兼容性矩阵。"
+  jsonLd={jsonLd}
+>
+  <div class="wiki-shell" style="grid-template-columns:272px minmax(0,1fr);" data-pagefind-body>
+    <WikiSidebar currentPath="/clients/" />
+
+    <main class="wiki-main">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">节点志</a>
+        <span>/</span>
+        <span>03 客户端百科</span>
+      </nav>
+
+      <header style="border-bottom:4px solid #17191F;padding-bottom:24px;margin-bottom:28px;">
+        <span class="index-badge" style="margin-bottom:12px;">SEC 03 · CLIENT WIKI & MATRIX</span>
+        <h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;margin:0 0 12px;line-height:1.15;">
+          全平台客户端百科与兼容性矩阵
+        </h1>
+        <p style="font-size:1.02rem;color:#4A5162;margin:0;max-width:74ch;">
+          准确区分<strong>图形客户端（GUI）</strong>、<strong>核心代理内核（Mihomo / Xray / sing-box）</strong>与<strong>配置订阅格式（Clash YAML / Base64 / JSON）</strong>，并清晰标记已停止维护的历史软件。
+        </p>
+      </header>
+
+      <section style="margin-bottom:44px;">
+        <div class="mono" style="font-size:0.76rem;font-weight:800;color:#2449E8;margin-bottom:8px;">
+          INTERACTIVE MATRIX · 按操作系统筛选兼容情况
+        </div>
+        <CompatibilityMatrix />
+      </section>
+
+      <section>
+        <h2 style="font-size:1.45rem;border-top:4px solid #17191F;padding-top:16px;margin-bottom:18px;">
+          全部客户端深度百科条目 ({clientEntries.length})
+        </h2>
+        <div style="border-top:2px solid #17191F;">
+          {clientEntries.map((entry) => (
+            <a
+              href={`/${entry.id.replace(/\.md$/, '')}/`}
+              style="display:grid;grid-template-columns:96px minmax(0,1fr) 120px;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid #C8D0DF;"
+            >
+              <span class="index-badge index-badge--mist">{entry.data.entryCode}</span>
+              <div>
+                <div style="font-weight:800;font-size:1.02rem;color:#17191F;">{entry.data.title}</div>
+                <div style="font-size:0.86rem;color:#4A5162;margin-top:2px;">{entry.data.description}</div>
+              </div>
+              <span class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;text-align:right;">
+                阅读百科 →
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+</BaseLayout>

@@ -1,0 +1,57 @@
+---
+import { WIKI_TREE } from '../data/site';
+
+interface Props {
+  currentPath: string;
+}
+const { currentPath } = Astro.props;
+const norm = currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
+---
+
+<aside class="wiki-sidebar" aria-label="百科分类树">
+  <div style="padding:0 18px 14px;border-bottom:2px solid #17191F;margin-bottom:8px;">
+    <div class="mono" style="font-size:0.72rem;font-weight:800;color:#2449E8;letter-spacing:0.08em;">
+      CODEX TAXONOMY
+    </div>
+    <div style="font-size:0.95rem;font-weight:800;">百科分类索引树</div>
+  </div>
+
+  {WIKI_TREE.map((group) => {
+    const containsCurrent =
+      norm === group.href || group.items.some((item) => norm === item.href);
+    return (
+      <details class="tree-group" open={containsCurrent || group.code === '01' || group.code === '03'}>
+        <summary>
+          <span>
+            <span class="tree-group__num">{group.code}</span>
+            {group.title}
+          </span>
+          <span class="mono" style="font-size:0.72rem;color:#4A5162;">{group.items.length}</span>
+        </summary>
+        <ul class="tree-links">
+          {group.items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class={norm === item.href ? 'is-current' : undefined}
+              >
+                <span>{item.label}</span>
+                {item.tag && (
+                  <span class="index-badge index-badge--signal" style="font-size:0.62rem;padding:0 5px;">
+                    {item.tag}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    );
+  })}
+
+  <div style="padding:18px;">
+    <a href="/glossary/" class="btn-brutal" style="width:100%;font-size:0.78rem;">
+      术语词典 GLOSSARY →
+    </a>
+  </div>
+</aside>

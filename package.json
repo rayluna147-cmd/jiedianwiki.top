@@ -1,0 +1,31 @@
+{
+  "name": "jiedianwiki.top",
+  "version": "1.0.0",
+  "description": "节点志 (NODE CODEX) — 中文机场服务、代理客户端、线路协议与网络技术百科平台",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build && npx pagefind --site dist",
+    "build:astro": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "audit:data": "tsx scripts/data-validation/validate.ts",
+    "audit:keywords": "tsx scripts/keyword-audit/audit.ts",
+    "audit:seo": "tsx scripts/seo-audit/audit.ts",
+    "audit:links": "tsx scripts/link-audit/audit.ts",
+    "audit:sitemap": "tsx scripts/sitemap-check/check.ts",
+    "audit:all": "npm run audit:data && npm run audit:keywords && npm run audit:seo && npm run audit:links && npm run audit:sitemap"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "pagefind": "^1.6.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

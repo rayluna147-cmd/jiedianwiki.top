@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiSidebar from '../../components/WikiSidebar.astro';
+import { buildBreadcrumbLd, buildItemListLd } from '../../utils/seo';
+
+const researchEntries = (await getCollection('wiki', (e) => e.data.category === 'research')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const breadcrumbs = [
+  { name: '节点志', href: '/' },
+  { name: '研究与深度评测', href: '/research/' },
+];
+
+const jsonLd = [
+  buildBreadcrumbLd(breadcrumbs),
+  buildItemListLd(
+    '节点志专题研究报告',
+    researchEntries.map((e) => ({ name: e.data.title, href: `/${e.id.replace(/\.md$/, '')}/` }))
+  ),
+];
+---
+
+<BaseLayout
+  title="研究与独立评测：价格模型、订阅生态、线路架构与风险分析"
+  description="节点志研究部专题报告：涵盖机场每 GB 真实成本数学模型、订阅格式与客户端兼容性研究、三段解耦线路架构研究与隐私风险替代方案。"
+  jsonLd={jsonLd}
+>
+  <div class="wiki-shell" style="grid-template-columns:272px minmax(0,1fr);" data-pagefind-body>
+    <WikiSidebar currentPath="/research/" />
+
+    <main class="wiki-main">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">节点志</a>
+        <span>/</span>
+        <span>08 研究与评测</span>
+      </nav>
+
+      <header style="border-bottom:4px solid #17191F;padding-bottom:24px;margin-bottom:28px;">
+        <span class="index-badge index-badge--ink" style="margin-bottom:12px;">SEC 08 · INDEPENDENT RESEARCH</span>
+        <h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;margin:0 0 12px;line-height:1.15;">
+          深度研究与独立评测方法论
+        </h1>
+        <p style="font-size:1.02rem;color:#4A5162;margin:0;max-width:74ch;">
+          所有研究遵循五级证据来源标注（A 官方资料 / B 第三方资料 / C 独立实测 / D 用户反馈 / E 编辑分析），明确区分机制原理分析与未完成的实测数据。
+        </p>
+      </header>
+
+      <div style="border-top:2px solid #17191F;">
+        {researchEntries.map((entry) => (
+          <a
+            href={`/${entry.id.replace(/\.md$/, '')}/`}
+            style="display:grid;grid-template-columns:100px minmax(0,1fr) 120px;gap:16px;align-items:center;padding:18px 12px;border-bottom:1px solid #C8D0DF;"
+          >
+            <span class="index-badge index-badge--cobalt">{entry.data.entryCode}</span>
+            <div>
+              <div style="font-weight:800;font-size:1.04rem;">{entry.data.title}</div>
+              <div style="font-size:0.86rem;color:#4A5162;margin-top:4px;">{entry.data.description}</div>
+            </div>
+            <span class="mono" style="font-size:0.78rem;font-weight:800;color:#2449E8;text-align:right;">
+              阅读报告 →
+            </span>
+          </a>
+        ))}
+      </div>
+    </main>
+  </div>
+</BaseLayout>
