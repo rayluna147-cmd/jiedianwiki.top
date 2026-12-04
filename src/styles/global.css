@@ -443,6 +443,28 @@ button, input, select {
   }
 }
 
+@media (max-width: 640px) {
+  .brand-lockup {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .brand-wordmark__zh {
+    display: none;
+  }
+  .cmd-trigger {
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+  .cmd-trigger kbd {
+    display: none;
+  }
+  .mobile-menu-btn {
+    padding: 0 12px;
+    font-size: 0.82rem;
+  }
+}
+
 /* ==========================================================================
    Three-Column Encyclopedia Workspace Layout (Left Tree | Article | Right TOC)
    ========================================================================== */
