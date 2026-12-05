@@ -15,7 +15,8 @@
     "audit:seo": "tsx scripts/seo-audit/audit.ts",
     "audit:links": "tsx scripts/link-audit/audit.ts",
     "audit:sitemap": "tsx scripts/sitemap-check/check.ts",
-    "audit:all": "npm run audit:data && npm run audit:keywords && npm run audit:seo && npm run audit:links && npm run audit:sitemap"
+    "audit:all": "npm run audit:data && npm run audit:keywords && npm run audit:seo && npm run audit:links && npm run audit:sitemap",
+    "indexnow": "tsx scripts/indexnow-submit.ts --execute"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
