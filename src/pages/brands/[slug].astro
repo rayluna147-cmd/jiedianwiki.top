@@ -25,10 +25,19 @@ const breadcrumbs = [
   { name: '品牌档案库', href: '/brands/' },
   { name: brand.brand_name, href: `/brands/${brand.brand_slug}/` },
 ];
+
+const cycleLabels: Record<string, string> = {
+  monthly: '月付',
+  quarterly: '季付',
+  semi_annual: '半年付',
+  annual: '年付',
+  one_time: '不限时（用完为止）',
+  pending: '待核实',
+};
 ---
 
 <BaseLayout
-  title={`${brand.brand_name} 品牌技术档案`}
+  title={`${brand.brand_name}（第 ${brand.rank ?? '-'} 名）套餐价格、优惠码与技术档案`}
   description={brand.description}
   jsonLd={[buildBreadcrumbLd(breadcrumbs)]}
 >
@@ -44,68 +53,107 @@ const breadcrumbs = [
         <span>{brand.brand_name}</span>
       </nav>
 
-      <header style="border-bottom:4px solid #17191F;padding-bottom:20px;margin-bottom:24px;">
+      <header style="border-bottom:4px solid #17191F;padding-bottom:22px;margin-bottom:24px;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-          <span class="index-badge index-badge--cobalt">{brand.brand_id}</span>
-          <span class="index-badge">
-            {brand.slot_status === 'verified' ? '已核验档案' : '待导入槽位'}
-          </span>
-          {brand.is_sponsored && (
-            <span class="index-badge index-badge--signal">商业合作披露</span>
+          {brand.rank && <span class="index-badge index-badge--cobalt">2026 综合排名 第 {brand.rank} 名</span>}
+          {brand.coupon_code && <span class="index-badge">专属优惠码：{brand.coupon_code}</span>}
+          {brand.is_sponsored && <span class="index-badge index-badge--signal">含推广链接披露</span>}
+        </div>
+        <h1 style="font-size:2.2rem;font-weight:800;margin:0 0 12px;">{brand.brand_name} 品牌技术档案</h1>
+        <p style="margin:0 0 18px;color:#4A5162;max-width:76ch;line-height:1.75;">{brand.description}</p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+          {brand.affiliate_url && (
+            <a
+              href={brand.affiliate_url}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              class="btn-brutal btn-brutal--cobalt"
+            >
+              前往 {brand.brand_name} 官网注册 / 查看最新套餐 ↗
+            </a>
+          )}
+          {brand.coupon_code && (
+            <button
+              type="button"
+              class="btn-brutal copy-coupon-btn"
+              data-coupon={brand.coupon_code}
+              style="background:#D8F36A;"
+            >
+              复制优惠码：{brand.coupon_code}
+            </button>
           )}
         </div>
-        <h1 style="font-size:2.1rem;font-weight:800;margin:0 0 10px;">{brand.brand_name}</h1>
-        <p style="margin:0;color:#4A5162;max-width:74ch;">{brand.description}</p>
       </header>
+
+      {brand.ranking_reason && (
+        <section class="answer-first" style="margin-top:0;">
+          <div class="answer-first__label">RANKING RATIONALE · 为什么排在第 {brand.rank} 名</div>
+          <p style="margin:0;line-height:1.8;font-weight:600;">{brand.ranking_reason}</p>
+        </section>
+      )}
 
       <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:32px;">
         <div style="border:2px solid #17191F;padding:16px;background:#F8FAFC;">
-          <div class="mono" style="font-size:0.72rem;color:#4A5162;">定位</div>
-          <div style="font-weight:800;margin-top:4px;">{brand.positioning}</div>
+          <div class="mono" style="font-size:0.72rem;color:#4A5162;">主推方案</div>
+          <div style="font-weight:800;margin-top:4px;">{brand.recommended_package || brand.positioning}</div>
         </div>
         <div style="border:2px solid #17191F;padding:16px;background:#F8FAFC;">
-          <div class="mono" style="font-size:0.72rem;color:#4A5162;">线路类型</div>
-          <div style="font-weight:800;margin-top:4px;">{brand.routes.join(' / ')}</div>
+          <div class="mono" style="font-size:0.72rem;color:#4A5162;">折前价格区间</div>
+          <div style="font-weight:800;margin-top:4px;">{brand.prices}</div>
         </div>
         <div style="border:2px solid #17191F;padding:16px;background:#F8FAFC;">
-          <div class="mono" style="font-size:0.72rem;color:#4A5162;">支持协议</div>
-          <div style="font-weight:800;margin-top:4px;">{brand.protocols.join(' / ')}</div>
+          <div class="mono" style="font-size:0.72rem;color:#4A5162;">常见兼容客户端</div>
+          <div style="font-weight:800;margin-top:4px;font-size:0.88rem;">{brand.supported_clients.join(' / ')}</div>
         </div>
         <div style="border:2px solid #17191F;padding:16px;background:#F8FAFC;">
-          <div class="mono" style="font-size:0.72rem;color:#4A5162;">最后核验</div>
-          <div class="mono" style="font-weight:800;margin-top:4px;">{brand.last_verified || '尚未导入真实资料'}</div>
+          <div class="mono" style="font-size:0.72rem;color:#4A5162;">资料核对日期</div>
+          <div class="mono" style="font-weight:800;margin-top:4px;">{brand.last_verified || '待核实'}</div>
         </div>
       </section>
 
-      <h2 style="font-size:1.35rem;border-top:4px solid #17191F;padding-top:14px;">01 套餐数据库记录</h2>
+      <h2 style="font-size:1.35rem;border-top:4px solid #17191F;padding-top:14px;">01 打折前套餐原价与每 GB 成本</h2>
       <div class="table-scroll">
         <table class="tech-table">
           <thead>
             <tr>
               <th>套餐名称</th>
               <th>计费周期</th>
-              <th>价格 (CNY)</th>
-              <th>流量配额</th>
-              <th>每 GB 成本</th>
-              <th>倍率说明</th>
-              <th>设备限制</th>
+              <th>折前原价</th>
+              <th>总流量配额</th>
+              <th>折前每 GB 单价</th>
+              <th>备注说明</th>
             </tr>
           </thead>
           <tbody>
             {packages.map((pkg) => (
               <tr>
                 <td><strong>{pkg.name}</strong></td>
-                <td class="mono">{pkg.billing_cycle}</td>
-                <td class="mono">{pkg.price_cny !== null ? `¥${pkg.price_cny}` : '待导入'}</td>
-                <td class="mono">{pkg.traffic_gb !== null ? `${pkg.traffic_gb} GB` : '待导入'}</td>
+                <td class="mono">{cycleLabels[pkg.billing_cycle] || pkg.billing_cycle}</td>
+                <td class="mono">{pkg.price_cny !== null ? `¥${pkg.price_cny}` : '以官网为准'}</td>
+                <td class="mono">{pkg.traffic_gb !== null ? `${pkg.traffic_gb} GB` : '以官网为准'}</td>
                 <td class="mono">{computeCostPerGb(pkg.price_cny, pkg.traffic_gb)}</td>
-                <td>{pkg.multiplier_note}</td>
-                <td>{pkg.device_limit}</td>
+                <td style="font-size:0.86rem;">{pkg.multiplier_note}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:28px;">
+        <div style="border:2px solid #17191F;padding:18px;background:#FFFFFF;">
+          <div class="mono" style="font-size:0.74rem;font-weight:800;color:#2449E8;margin-bottom:8px;">核心亮点</div>
+          <ul style="margin:0;padding-left:1.2rem;line-height:1.75;font-size:0.92rem;">
+            {brand.advantages.map((a) => <li>{a}</li>)}
+          </ul>
+        </div>
+        <div style="border:2px solid #17191F;padding:18px;background:#FFF1F0;">
+          <div class="mono" style="font-size:0.74rem;font-weight:800;color:#FF5948;margin-bottom:8px;">注意点与局限</div>
+          <ul style="margin:0;padding-left:1.2rem;line-height:1.75;font-size:0.92rem;">
+            {brand.limitations.map((l) => <li>{l}</li>)}
+          </ul>
+        </div>
+      </section>
 
       <h2 style="font-size:1.35rem;border-top:4px solid #17191F;padding-top:14px;margin-top:36px;">02 历史价格快照</h2>
       <div class="table-scroll">
@@ -113,7 +161,7 @@ const breadcrumbs = [
           <thead>
             <tr>
               <th>记录日期</th>
-              <th>价格 (CNY)</th>
+              <th>参考价 (CNY)</th>
               <th>流量 (GB)</th>
               <th>来源类型</th>
               <th>备注</th>
@@ -123,8 +171,8 @@ const breadcrumbs = [
             {priceHistory.map((h) => (
               <tr>
                 <td class="mono">{h.recorded_at}</td>
-                <td class="mono">{h.price_cny !== null ? `¥${h.price_cny}` : '待导入'}</td>
-                <td class="mono">{h.traffic_gb !== null ? `${h.traffic_gb} GB` : '待导入'}</td>
+                <td class="mono">{h.price_cny !== null ? `¥${h.price_cny}` : '待核实'}</td>
+                <td class="mono">{h.traffic_gb !== null ? `${h.traffic_gb} GB` : '待核实'}</td>
                 <td class="mono">{h.source_type}</td>
                 <td>{h.note}</td>
               </tr>
@@ -133,43 +181,33 @@ const breadcrumbs = [
         </table>
       </div>
 
-      <h2 style="font-size:1.35rem;border-top:4px solid #17191F;padding-top:14px;margin-top:36px;">03 独立实测记录</h2>
-      {brand.test_records.length > 0 ? (
-        <div class="table-scroll">
-          <table class="tech-table">
-            <thead>
-              <tr>
-                <th>测试时间</th>
-                <th>地区 / 运营商</th>
-                <th>设备与客户端</th>
-                <th>测试方法</th>
-                <th>结果</th>
-                <th>测试限制</th>
-              </tr>
-            </thead>
-            <tbody>
-              {brand.test_records.map((t) => (
-                <tr>
-                  <td class="mono">{t.tested_at}</td>
-                  <td>{t.region} · {t.isp}</td>
-                  <td>{t.device} / {t.client}</td>
-                  <td>{t.method}</td>
-                  <td>{t.result}</td>
-                  <td>{t.limitations}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div class="evidence-box">
-          暂无独立实测记录。未完成真实多运营商与晚高峰采样前，本档案绝不使用“亲测”字样或虚构测速数字。
-        </div>
-      )}
+      <h2 style="font-size:1.35rem;border-top:4px solid #17191F;padding-top:14px;margin-top:36px;">03 独立实测日志状态</h2>
+      <div class="evidence-box">
+        本档案当前已核对并录入官方折前套餐价格与专属优惠码；尚未补齐跨地区（电信/联通/移动）晚高峰连续实测日志前，本页绝不虚构测速数字。
+      </div>
 
-      <div style="margin-top:32px;">
-        <a href="/brands/" class="btn-brutal">← 返回品牌档案总库</a>
+      <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/brands/" class="btn-brutal">← 返回 6 家品牌总榜</a>
+        <a href="/recommend/" class="btn-brutal btn-brutal--cobalt">阅读 2026 机场推荐深度测评 →</a>
       </div>
     </main>
   </div>
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-coupon-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.coupon || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        const old = btn.textContent;
+        btn.textContent = `已复制：${code} ✓`;
+        setTimeout(() => {
+          btn.textContent = old;
+        }, 1600);
+      } catch {
+        window.prompt('请手动复制优惠码：', code);
+      }
+    });
+  });
+</script>

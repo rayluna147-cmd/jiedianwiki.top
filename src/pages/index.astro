@@ -115,8 +115,8 @@ const homeFaqs = [
     a: '不是。原生 IP 指 WHOIS 注册地与服务器物理机房所在地一致，但绝大多数仍属于数据中心（Hosting）IP；住宅 IP / 家宽 IP 则由当地居民宽带 ISP 分配给家庭用户，风控信任度最高，但带宽成本远高于普通机房节点。',
   },
   {
-    q: '品牌档案库目前为何是 6 个待导入槽位？后续可以增加更多品牌吗？',
-    a: '依据《节点志内容证据规范》，在未导入经核实的品牌官方资料前绝不杜撰品牌名称与价格。档案库采用数据驱动架构，支持无限扩展，后续导入 6 家、20 家或更多品牌均会自动生成对应档案页。',
+    q: '品牌档案库目前已收录哪几家？后续可以继续增加品牌吗？',
+    a: '目前已录入光年梯、极连云、快狸、速界、边缘节点、可信云 6 家品牌的折前套餐原价、专属优惠码与跳转入口，并严格标注商业推广披露。档案库采用数据驱动架构，支持无限扩展，后续可随时追加新品牌。',
   },
 ];
 ---
@@ -601,34 +601,47 @@ const homeFaqs = [
           <!-- Brand Archive (5 cols) -->
           <div class="col-span-5">
             <div class="mono" style="font-size:0.76rem;font-weight:800;color:#FF5948;">
-              06 BRAND ARCHIVE · 数据驱动无限扩展
+              06 BRAND ARCHIVE · 2026 综合排名总览
             </div>
             <h2 style="font-size:1.55rem;font-weight:800;margin:4px 0 12px;">
-              机场品牌档案库（{ALL_BRANDS.length} 槽位）
+              机场品牌档案（已录入 {ALL_BRANDS.length} 家）
             </h2>
             <p style="font-size:0.88rem;color:#4A5162;margin:0 0 16px;">
-              未核实官方资料前保留透明槽位，绝不虚构品牌名称与价格；支持持续扩展至任意数量品牌。
+              按年付小包实用度、入门门槛与每 GB 折前单价排序，含推广披露与专属优惠码；档案支持无限扩展。
             </p>
             <div style="border:2px solid #17191F;background:#FFFFFF;">
               {ALL_BRANDS.map((b, i) => (
-                <a
-                  href={`/brands/${b.brand_slug}/`}
-                  style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #C8D0DF;"
-                >
-                  <span>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #C8D0DF;">
+                  <a href={`/brands/${b.brand_slug}/`} style="min-width:0;flex:1;">
                     <span class="mono" style="color:#2449E8;font-weight:800;margin-right:8px;">
-                      {String(i + 1).padStart(2, '0')}
+                      #{b.rank ?? i + 1}
                     </span>
                     <strong>{b.brand_name}</strong>
-                  </span>
-                  <span class="index-badge index-badge--mist" style="font-size:0.68rem;">
-                    {b.slot_status === 'verified' ? '已核验' : '待导入'}
-                  </span>
-                </a>
+                    <div style="font-size:0.75rem;color:#4A5162;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                      {b.recommended_package || b.prices}
+                    </div>
+                  </a>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                    {b.coupon_code && (
+                      <span class="index-badge" style="font-size:0.68rem;">码 {b.coupon_code}</span>
+                    )}
+                    {b.affiliate_url && (
+                      <a
+                        href={b.affiliate_url}
+                        target="_blank"
+                        rel="sponsored noopener noreferrer"
+                        class="index-badge index-badge--cobalt"
+                        style="font-size:0.68rem;"
+                      >
+                        官网 ↗
+                      </a>
+                    )}
+                  </div>
+                </div>
               ))}
             </div>
             <div style="margin-top:14px;">
-              <a href="/brands/" class="btn-brutal btn-brutal--cobalt">管理与查看品牌档案库 →</a>
+              <a href="/brands/" class="btn-brutal btn-brutal--cobalt">查看完整套餐与优惠码对比 →</a>
             </div>
           </div>
 

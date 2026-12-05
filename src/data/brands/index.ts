@@ -10,7 +10,10 @@ import {
   type BrandPriceHistoryRecord,
 } from '../../schemas/wiki';
 
-export const ALL_BRANDS: BrandRecord[] = brandsRaw.map((item) => BrandSchema.parse(item));
+export const ALL_BRANDS: BrandRecord[] = brandsRaw
+  .map((item) => BrandSchema.parse(item))
+  .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+
 export const ALL_PACKAGES: BrandPackageRecord[] = packagesRaw.map((item) =>
   BrandPackageSchema.parse(item)
 );
@@ -32,7 +35,7 @@ export function getPriceHistoryByBrandId(brandId: string): BrandPriceHistoryReco
 
 export function computeCostPerGb(priceCny: number | null, trafficGb: number | null): string {
   if (priceCny === null || trafficGb === null || trafficGb <= 0) {
-    return '待导入';
+    return '以官网为准';
   }
   return `¥${(priceCny / trafficGb).toFixed(3)} / GB`;
 }

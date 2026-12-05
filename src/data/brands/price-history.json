@@ -1,62 +1,62 @@
 [
   {
-    "record_id": "ph-slot-01-init",
-    "brand_id": "brand-slot-01",
-    "package_id": "pkg-slot-01-a",
+    "record_id": "ph-gnt-20261204",
+    "brand_id": "brand-guangnianti",
+    "package_id": "pkg-gnt-annual",
     "recorded_at": "2026-12-04",
-    "price_cny": null,
-    "traffic_gb": null,
-    "source_type": "editorial",
-    "note": "槽位初始化记录，待导入真实历史价格快照。"
+    "price_cny": 89,
+    "traffic_gb": 600,
+    "source_type": "official",
+    "note": "首录折前原价：限时年付小包 89元/年（月 50G）；基础月付 18元/120G；优惠码 GNT80。"
   },
   {
-    "record_id": "ph-slot-02-init",
-    "brand_id": "brand-slot-02",
-    "package_id": "pkg-slot-02-a",
+    "record_id": "ph-jly-20261204",
+    "brand_id": "brand-jilianyun",
+    "package_id": "pkg-jly-annual",
     "recorded_at": "2026-12-04",
-    "price_cny": null,
-    "traffic_gb": null,
-    "source_type": "editorial",
-    "note": "槽位初始化记录，待导入真实历史价格快照。"
+    "price_cny": 96,
+    "traffic_gb": 720,
+    "source_type": "official",
+    "note": "首录折前原价：限时年付套餐 96元/年（月 60G）；基础月付 18元/100G；不限时 399元/600G；优惠码 JLY888。"
   },
   {
-    "record_id": "ph-slot-03-init",
-    "brand_id": "brand-slot-03",
-    "package_id": "pkg-slot-03-a",
+    "record_id": "ph-kl-20261204",
+    "brand_id": "brand-kuaili",
+    "package_id": "pkg-kl-lingli",
     "recorded_at": "2026-12-04",
-    "price_cny": null,
-    "traffic_gb": null,
-    "source_type": "editorial",
-    "note": "槽位初始化记录，待导入真实历史价格快照。"
+    "price_cny": 35,
+    "traffic_gb": 250,
+    "source_type": "official",
+    "note": "首录折前原价：基础 15元/50G，小狸 22元/100G，灵狸 35元/250G，夜狸 95元/500G，天狸 180元/1T；优惠码 kl888。"
   },
   {
-    "record_id": "ph-slot-04-init",
-    "brand_id": "brand-slot-04",
-    "package_id": "pkg-slot-04-a",
+    "record_id": "ph-sj-20261204",
+    "brand_id": "brand-sujie",
+    "package_id": "pkg-sj-jisu",
     "recorded_at": "2026-12-04",
-    "price_cny": null,
-    "traffic_gb": null,
-    "source_type": "editorial",
-    "note": "槽位初始化记录，待导入真实历史价格快照。"
+    "price_cny": 25,
+    "traffic_gb": 130,
+    "source_type": "official",
+    "note": "首录折前原价：基础 15元/50G，极速版 25元/130G，超速版 50元/260G，光速版 99元/550G，跃迁版 200元/1T；优惠码 sujie888。"
   },
   {
-    "record_id": "ph-slot-05-init",
-    "brand_id": "brand-slot-05",
-    "package_id": "pkg-slot-05-a",
+    "record_id": "ph-by-20261204",
+    "brand_id": "brand-bianyuanjiedian",
+    "package_id": "pkg-by-basic",
     "recorded_at": "2026-12-04",
-    "price_cny": null,
-    "traffic_gb": null,
-    "source_type": "editorial",
-    "note": "槽位初始化记录，待导入真实历史价格快照。"
+    "price_cny": 25,
+    "traffic_gb": 100,
+    "source_type": "official",
+    "note": "首录折前原价：基础套餐 25元/月 100G；优惠码 xk808。"
   },
   {
-    "record_id": "ph-slot-06-init",
-    "brand_id": "brand-slot-06",
-    "package_id": "pkg-slot-06-a",
+    "record_id": "ph-kxy-20261204",
+    "brand_id": "brand-kexinyun",
+    "package_id": "pkg-kxy-basic",
     "recorded_at": "2026-12-04",
-    "price_cny": null,
-    "traffic_gb": null,
-    "source_type": "editorial",
-    "note": "槽位初始化记录，待导入真实历史价格快照。"
+    "price_cny": 25,
+    "traffic_gb": 150,
+    "source_type": "official",
+    "note": "首录折前原价：月付小包 15元/60G，基础版 25元/150G，标准版 50元/300G，专业版 100元/600G，旗舰版 200元/1.2T；优惠码 kxy80。"
   }
 ]

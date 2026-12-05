@@ -92,11 +92,16 @@ export const TestRecordSchema = z.object({
 
 export const BrandSchema = z.object({
   brand_id: z.string(),
+  rank: z.number().int().positive().nullable().default(null),
   brand_name: z.string(),
   brand_slug: z.string(),
   slot_status: z.enum(['pending_import', 'verified', 'archived']),
   logo: z.string().nullable(),
   website: z.string().nullable(),
+  affiliate_url: z.string().nullable().default(null),
+  coupon_code: z.string().nullable().default(null),
+  recommended_package: z.string().nullable().default(null),
+  ranking_reason: z.string().nullable().default(null),
   description: z.string(),
   positioning: z.string(),
   packages: z.array(z.string()), // references BrandPackage.package_id

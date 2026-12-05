@@ -142,7 +142,7 @@ export const WIKI_TREE: WikiTreeGroup[] = [
     summary: '可扩展的品牌档案库、套餐数据库、历史价格追踪与证据分级披露。',
     href: '/brands/',
     items: [
-      { label: '品牌档案总览（6 槽位 + 无限扩展）', href: '/brands/' },
+      { label: '品牌档案总览（6 家排名 + 无限扩展）', href: '/brands/' },
       { label: '独立评测方法与证据规范', href: '/research/' },
     ],
   },
