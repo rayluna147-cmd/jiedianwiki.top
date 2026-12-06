@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="1152" height="582" fill="#FFFFFF" stroke="#17191F" stroke-width="8"/>
+  <rect x="24" y="24" width="44" height="582" fill="#2449E8" stroke="#17191F" stroke-width="8"/>
+  <rect x="960" y="24" width="216" height="84" fill="#D8F36A" stroke="#17191F" stroke-width="8"/>
+  <text x="992" y="78" fill="#17191F" font-family="monospace" font-size="30" font-weight="800">VOL.2026</text>
+  <rect x="116" y="96" width="280" height="44" fill="#FF5948" stroke="#17191F" stroke-width="4"/>
+  <text x="136" y="126" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="800">NODE CODEX · 节点志</text>
+  <text x="116" y="256" fill="#17191F" font-family="sans-serif" font-size="76" font-weight="800">机场推荐</text>
+  <text x="116" y="346" fill="#2449E8" font-family="sans-serif" font-size="44" font-weight="800">2026 稳定机场、性价比机场与选择指南</text>
+  <line x1="116" y1="392" x2="1120" y2="392" stroke="#17191F" stroke-width="6"/>
+  <text x="116" y="454" fill="#4A5162" font-family="sans-serif" font-size="28" font-weight="600">品牌评测 · 套餐对比 · 中转/BGP/IEPL线路 · Clash / 小火箭全平台百科</text>
+  <rect x="116" y="498" width="320" height="54" fill="#17191F"/>
+  <text x="142" y="534" fill="#D8F36A" font-family="monospace" font-size="24" font-weight="800">jiedianwiki.top</text>
+</svg>
