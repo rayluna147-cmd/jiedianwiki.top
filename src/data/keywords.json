@@ -8341,5 +8341,51 @@
     "content_gap": "理性评估隐私边界、跑路预警信号、日志审计与自建 VPS / 商业 VPN 等替代方案",
     "last_checked": "2026-12-04",
     "status": "mapped_published"
+  },
+  {
+    "keyword": "机场年付还是月付划算",
+    "keyword_group": "J. 长尾知识问题",
+    "search_intent": "commercial",
+    "target_url": "/guides/annual-vs-monthly-airport/",
+    "content_type": "encyclopedia",
+    "related_keywords": [
+      "机场年付风险",
+      "限时年付小包划算吗",
+      "按量不限时机场怎么选",
+      "机场怎么买最省钱"
+    ],
+    "priority": "P1",
+    "Bing_SERP": "pending_bing_sample",
+    "Google_SERP": "pending_google_sample",
+    "competitors": [
+      "wallmama.com",
+      "tuijianvpn.com"
+    ],
+    "content_gap": "结合真实小额年付小包与按量包做真实回本周期与利用率算账",
+    "last_checked": "2026-12-06",
+    "status": "mapped_published"
+  },
+  {
+    "keyword": "机场晚高峰卡顿怎么排查",
+    "keyword_group": "J. 长尾知识问题",
+    "search_intent": "informational",
+    "target_url": "/troubleshooting/evening-peak-slow-fix/",
+    "content_type": "troubleshooting",
+    "related_keywords": [
+      "机场晚高峰慢怎么办",
+      "晚上代理卡顿解决",
+      "机场延迟低但打不开网页",
+      "晚高峰丢包排查"
+    ],
+    "priority": "P1",
+    "Bing_SERP": "pending_bing_sample",
+    "Google_SERP": "pending_google_sample",
+    "competitors": [
+      "v2ex.com",
+      "github.com"
+    ],
+    "content_gap": "提供可复现的7步晚高峰排障流与curl分段耗时诊断",
+    "last_checked": "2026-12-06",
+    "status": "mapped_published"
   }
 ]

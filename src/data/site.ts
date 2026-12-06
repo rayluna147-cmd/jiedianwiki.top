@@ -127,6 +127,7 @@ export const WIKI_TREE: WikiTreeGroup[] = [
     href: '/airport-guide/',
     items: [
       { label: '跨平台订阅导入总指南', href: '/airport-guide/' },
+      { label: '机场年付还是月付划算', href: '/guides/annual-vs-monthly-airport/' },
       { label: 'Windows 系统配置', href: '/clients/windows/' },
       { label: 'macOS 系统配置', href: '/clients/macos/' },
       { label: 'Linux 终端与内核配置', href: '/clients/linux/' },
@@ -155,6 +156,7 @@ export const WIKI_TREE: WikiTreeGroup[] = [
     href: '/troubleshooting/',
     items: [
       { label: '机场故障排查完整指南', href: '/troubleshooting/' },
+      { label: '机场晚高峰卡顿 7 步排查', href: '/troubleshooting/evening-peak-slow-fix/' },
       { label: '订阅与客户端兼容性研究', href: '/research/subscription-compatibility/' },
     ],
   },
